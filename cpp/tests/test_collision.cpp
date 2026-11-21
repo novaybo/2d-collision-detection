@@ -67,6 +67,22 @@ void testSpatialHashBuckets() {
     CHECK(hash.bucket(collision::SpatialHash::keyFor(5, 5)) == nullptr);
 }
 
+void testNegativeCellKeys() {
+    // Negative coordinates must not alias positive cells or each other.
+    CHECK(collision::SpatialHash::keyFor(-1, 0) !=
+          collision::SpatialHash::keyFor(0, -1));
+    CHECK(collision::SpatialHash::keyFor(-1, -1) !=
+          collision::SpatialHash::keyFor(1, 1));
+    CHECK(collision::SpatialHash::keyFor(-1, 0) !=
+          collision::SpatialHash::keyFor(-2, 0));
+
+    collision::SpatialHash hash(2.0);
+    hash.insert(collision::AABB{-3.0, -3.0, -0.5, -0.5}, 3);
+    CHECK(hash.entryCount() == 4);
+    CHECK(hash.bucket(collision::SpatialHash::keyFor(-1, -1)) != nullptr);
+    CHECK(hash.bucket(collision::SpatialHash::keyFor(0, 0)) == nullptr);
+}
+
 void testBruteForceMatchesHash() {
     for (std::uint64_t seed : {1ULL, 7ULL, 42ULL}) {
         auto config = collision::makeWorldConfig(700, 4.0, seed);
@@ -117,6 +133,7 @@ int main() {
     testRectangleRectangle();
     testCircleRectangle();
     testSpatialHashBuckets();
+    testNegativeCellKeys();
     testBruteForceMatchesHash();
     testDenseWorld();
 

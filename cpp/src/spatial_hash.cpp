@@ -43,12 +43,13 @@ int SpatialHash::cellY(double y) const noexcept {
     return static_cast<int>(std::floor(y * invCellSize_));
 }
 
-std::int64_t SpatialHash::keyFor(int cx, int cy) noexcept {
-    return (static_cast<std::int64_t>(cx) << 32) ^
-           static_cast<std::uint32_t>(cy);
+std::uint64_t SpatialHash::keyFor(int cx, int cy) noexcept {
+    const std::uint64_t high = static_cast<std::uint32_t>(cx);
+    const std::uint64_t low = static_cast<std::uint32_t>(cy);
+    return (high << 32) | low;
 }
 
-const std::vector<int>* SpatialHash::bucket(std::int64_t key) const noexcept {
+const std::vector<int>* SpatialHash::bucket(std::uint64_t key) const noexcept {
     const auto it = cells_.find(key);
     return it == cells_.end() ? nullptr : &it->second;
 }

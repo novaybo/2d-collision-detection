@@ -28,10 +28,10 @@ public:
     int cellY(double y) const noexcept;
 
     /// Pack a cell coordinate pair into a single 64-bit key.
-    static std::int64_t keyFor(int cx, int cy) noexcept;
+    static std::uint64_t keyFor(int cx, int cy) noexcept;
 
     /// Bucket for `key`, or nullptr when the cell is empty.
-    const std::vector<int>* bucket(std::int64_t key) const noexcept;
+    const std::vector<int>* bucket(std::uint64_t key) const noexcept;
 
     double cellSize() const noexcept { return cellSize_; }
     std::size_t cellCount() const noexcept { return cells_.size(); }
@@ -40,7 +40,7 @@ public:
 private:
     double cellSize_;
     double invCellSize_;
-    std::unordered_map<std::int64_t, std::vector<int>> cells_;
+    std::unordered_map<std::uint64_t, std::vector<int>> cells_;
     std::size_t entries_ = 0;
 };
 

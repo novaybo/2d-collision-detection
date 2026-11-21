@@ -29,7 +29,7 @@ struct CollisionPair {
 /// spatial-hash broad phase followed by narrow-phase tests.
 class CollisionEngine {
 public:
-    explicit CollisionEngine(double cellSize = 4.0);
+    explicit CollisionEngine(double cellSize = 16.0);
 
     void reserve(std::size_t n) { shapes_.reserve(n); }
 
@@ -52,6 +52,11 @@ public:
     std::size_t hashCellCount() const noexcept { return hash_.cellCount(); }
     std::size_t hashEntryCount() const noexcept { return hash_.entryCount(); }
 
+    /// Narrow-phase tests performed by the last broad-phase pass.
+    std::size_t lastCandidateTests() const noexcept {
+        return lastCandidateTests_;
+    }
+
     /// Reference algorithm: test every unordered pair exactly once.
     template <typename OnPair>
     std::size_t forEachBruteForce(OnPair&& onPair) const;
@@ -68,6 +73,7 @@ private:
     SpatialHash hash_;
     std::vector<int> stamps_;
     int stampCounter_ = 0;
+    std::size_t lastCandidateTests_ = 0;
 };
 
 template <typename OnPair>
@@ -101,6 +107,7 @@ std::size_t CollisionEngine::forEachBroadPhase(OnPair&& onPair) {
     }
 
     std::size_t count = 0;
+    lastCandidateTests_ = 0;
     for (std::size_t i = 0; i < n; ++i) {
         if (++stampCounter_ <= 0) {
             std::fill(stamps_.begin(), stamps_.end(), 0);
@@ -133,6 +140,7 @@ std::size_t CollisionEngine::forEachBroadPhase(OnPair&& onPair) {
                         continue;
                     }
                     stamps_[uj] = stamp;
+                    ++lastCandidateTests_;
                     if (a.intersects(*shapes_[uj])) {
                         onPair(static_cast<int>(i), j);
                         ++count;

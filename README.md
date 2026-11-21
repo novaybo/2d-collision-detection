@@ -18,6 +18,8 @@ bellek yönetimi açısından karşılaştırılmasını hedefler.
 | Brute force referans algoritması | ✅ tamam |
 | Benchmark + CSV çıktısı | ✅ tamam |
 | Birim / doğruluk testleri | ✅ tamam |
+| ASan + UBSan doğrulaması | ✅ temiz |
+| Hücre boyutu taraması | ✅ tamam |
 | Python implementasyonu | ⬜ sırada |
 | Grafikler ve rapor | ⬜ sırada |
 
@@ -35,7 +37,7 @@ OOP/
 │   ├── CMakeLists.txt
 │   └── run_benchmarks.sh    # N taraması → measurements/cpp_results.csv
 ├── python/                  # Python implementasyonu (sırada)
-├── measurements/            # CSV ölçüm çıktıları
+├── measurements/            # cpp_results.csv, cell_sweep.csv
 ├── data/                    # paylaşılan sahne dosyaları (CDW1)
 └── report/                  # UML, pseudocode, rapor
 ```
@@ -66,10 +68,10 @@ OOP/
 │      SpatialHash       │        │       CollisionEngine        │
 ├────────────────────────┤        ├──────────────────────────────┤
 │ - cellSize: double     │        │ - shapes: vector<unique_ptr> │
-│ - cells: map<int64,    │◄───────┤ - hash: SpatialHash          │
+│ - cells: map<uint64,   │◄───────┤ - hash: SpatialHash          │
 │          vector<int>>  │  composition                          │
 │ + insert(AABB, int)    │        │ + addShape(...)              │
-│ + bucket(int64)        │        │ + forEachBruteForce(...)     │
+│ + bucket(uint64)       │        │ + forEachBruteForce(...)     │
 └────────────────────────┘        │ + forEachBroadPhase(...)     │
                                   └──────────────────────────────┘
 ```
@@ -126,9 +128,11 @@ yöntem **yanlış negatif üretmez**.
 
 Varsayılanlar:
 
-- `cellSize = 4.0`
+- `cellSize = 16.0` — `measurements/cell_sweep.csv`'deki taramaya göre bu
+  seyrek sahnede en iyi nokta (bkz. "Hücre boyutu taraması").
 - dünya kenarı `10 * sqrt(N)` → nesne yoğunluğu N ile yaklaşık sabit kalır,
   böylece ölçekleme karşılaştırması dünya boyutundan etkilenmez.
+- nesnelerin %50'si daire (yarıçap 0,5–2), %50'si kare (kenar 0,5–3).
 
 ## Derleme
 
@@ -160,6 +164,9 @@ Derleme bayrakları: `g++ -O3 -march=native -std=c++17 -Wall -Wextra -Wpedantic`
 # Brute force ile hash'i karşılaştır (doğruluk kontrolü)
 ./build/collision_bench --n 10000 --mode both --verify
 
+# Hücre boyutunu değiştir
+./build/collision_bench --n 100000 --mode hash --cell 8 --repeat 5
+
 # CSV'ye satır ekle
 ./build/collision_bench --n 100000 --mode hash --csv ../measurements/cpp_results.csv
 
@@ -171,12 +178,12 @@ Tüm N taraması:
 
 ```bash
 cd OOP
-REPEAT=3 BRUTE_MAX=10000 ./cpp/run_benchmarks.sh
+REPEAT=5 BRUTE_MAX=10000 ./cpp/run_benchmarks.sh
 # → measurements/cpp_results.csv
 ```
 
 `BRUTE_MAX` üstündeki N'lerde O(N²) çalıştırılmaz; süre O(N²) ölçeklemesinden
-ekstrapole edilir. 1M nesnede tek bir brute force turu yaklaşık 50 dakika
+ekstrapole edilir. 1M nesnede tek bir brute force turu yaklaşık 52 dakika
 sürdüğü için bu bilinçli bir sınırdır.
 
 ### CDW1 sahne formatı
@@ -197,6 +204,32 @@ per shape:
 
 Küçük-endian, IEEE-754 double. `id` = kayıt sırası.
 
+## Test ve doğrulama
+
+```bash
+make test
+```
+
+- Daire–daire, dikdörtgen–dikdörtgen, daire–dikdörtgen geometri testleri
+  (temas, iç içe geçme, ıskalama).
+- Spatial hash hücre yerleşimi ve negatif koordinat anahtarları.
+- Üç farklı seed ve yoğun bir sahne için **brute force ile hash'in ürettiği
+  çift kümelerinin birebir eşitliği**.
+- 1.000 / 10.000 / 50.000 nesne × 4 seed ile `--verify`: 12/12 eşleşme.
+
+Bellek güvenliği:
+
+```bash
+make clean
+make CXXFLAGS="-O1 -g -std=c++17 -Wall -Wextra \
+  -fsanitize=address,undefined -fno-omit-frame-pointer"
+ASAN_OPTIONS=detect_leaks=1 ./build/collision_tests
+```
+
+ASan + UBSan ilk turda gerçek bir tanımsız davranış yakaladı: negatif hücre
+koordinatında `int64 << 32`. Anahtar `uint64_t`'ye taşındı ve negatif
+koordinat testi eklendi; güncel durumda sanitizer çıktısı temiz.
+
 ## Ölçüm sonuçları (C++)
 
 Ortam:
@@ -205,27 +238,109 @@ Ortam:
 - RAM: 7,5 GiB
 - OS: Omarchy / Linux 7.2.14 x86_64
 - Derleyici: g++ (GCC) 16.2.1, `-O3 -march=native`
-- `cellSize = 4`, dünya = `10*sqrt(N)`, seed = 12345, 3 tekrar ortalaması
+- `cellSize = 16`, dünya = `10*sqrt(N)`, seed = 12345, 5 tekrar ortalaması
 
-| N | C++ brute (s) | C++ hash (s) | Hash hızlanması | Hash tepe RSS |
-|---:|---:|---:|---:|---:|
-| 1.000 | 0,001668 | 0,000363 | 4,6× | 4,2 MB |
-| 10.000 | 0,308809 | 0,003332 | 92,7× | 6,3 MB |
-| 100.000 | — (≈30,9) | 0,054324 | ≈569× | 27,9 MB |
-| 500.000 | — (≈772) | 0,423341 | ≈1.825× | 123,7 MB |
-| 1.000.000 | — (≈3.088) | 0,914482 | ≈3.378× | 243,7 MB |
+| N | C++ brute (s) | C++ hash (s) | Hash hızlanması | Aday testi (brute → hash) | Hash tepe RSS |
+|---:|---:|---:|---:|---:|---:|
+| 1.000 | 0,001562 | 0,000209 | 7,5× | 499.500 → 1.844 (271×) | 4,0 MB |
+| 10.000 | 0,310523 | 0,001454 | 213,6× | 49.995.000 → 20.534 (2.435×) | 5,1 MB |
+| 100.000 | — (≈31,1) | 0,021950 | ≈1.415× | 4.999.950.000 → 205.139 (24.373×) | 15,2 MB |
+| 500.000 | — (≈776) | 0,205947 | ≈3.769× | 124.999.750.000 → 1.025.563 (121.884×) | 59,8 MB |
+| 1.000.000 | — (≈3.105) | 0,498267 | ≈6.232× | 499.999.500.000 → 2.056.595 (243.119×) | 115,7 MB |
 
 Parantez içi değerler O(N²) ölçeklemesinden ekstrapoledir; ölçülen değil.
 Ham veriler: `measurements/cpp_results.csv`.
 
 Gözlemler:
 
-- Hash modu 1M nesnede ~0,9 s; brute force aynı boyutta teorik olarak
-  ~50 dakika. Fark N ile büyüyor.
+- Hash modu 1M nesnede ~0,5 s; brute force aynı boyutta teorik olarak
+  ~52 dakika. Hızlanma N ile büyüyor.
+- Aday testi azaltma oranı da N ile büyüyor: 1M'de 500 milyar çift yerine
+  ~2 milyon narrow-phase testi.
 - Hash'in bellek maliyeti N ile doğrusal artıyor (hücre başına `vector`
-  ve `unordered_map` yükü). 1M için ~244 MB.
+  ve `unordered_map` yükü). 1M için ~116 MB.
 - Brute force bellek açısından hafif (yalnızca şekiller), ama CPU'da
   ölçeklenmiyor.
+
+### Hücre boyutu taraması
+
+Aynı sahne, yalnızca `cellSize` değişiyor (`measurements/cell_sweep.csv`):
+
+**N = 100.000**
+
+| Hücre | Süre | Aday testi | Tepe RSS |
+|---:|---:|---:|---:|
+| 1 | 350,8 ms | 14.243 | 100,9 MB |
+| 2 | 124,4 ms | 19.911 | 45,3 MB |
+| 4 | 54,4 ms | 34.391 | 28,0 MB |
+| 8 | 29,9 ms | 75.804 | 19,7 MB |
+| **16** | **23,0 ms** | 205.139 | 15,2 MB |
+| 32 | 26,3 ms | 654.489 | 13,6 MB |
+
+**N = 1.000.000**
+
+| Hücre | Süre | Aday testi | Tepe RSS |
+|---:|---:|---:|---:|
+| 4 | 912,6 ms | 344.938 | 243,7 MB |
+| 8 | 564,8 ms | 754.760 | 161,3 MB |
+| **16** | **497,9 ms** | 2.056.595 | 115,7 MB |
+| 32 | 646,9 ms | 6.564.475 | 99,7 MB |
+| 64 | 1.209,2 ms | 23.237.966 | 93,4 MB |
+
+Yorum: Küçük hücreler aday sayısını düşürüyor ama hash tablosunda çok daha
+fazla boş hücre ve `vector` nesnesi oluşturuyor. Bu seyrek sahnede 16, hem
+süre hem bellek açısından en iyi denge; 32'den sonra aday patlaması süreyi
+tekrar yükseltiyor. Literatürdeki "hücre ≈ nesne boyutunun 2–4 katı" kuralı
+yoğun sahneler için geçerli; bizim sabit ama düşük yoğunluklu sahnemizde
+optimum daha büyük hücreye kayıyor.
+
+## Literatür karşılaştırması
+
+Aşağıdaki çalışmalar farklı dil, donanım, yoğunluk ve nesne boyutları
+kullanıyor. Mutlak milisaniyeler doğrudan kıyaslanamaz; **hızlanma oranı,
+aday azaltma oranı ve ölçekleme eğilimi** kıyaslanabilir.
+
+| Kaynak | Ortam | N | Brute force | Spatial hash | Hızlanma |
+|---|---|---:|---:|---:|---:|
+| Bu proje | C++ / i5-12450H | 1.000 | 1,56 ms | 0,21 ms | 7,5× |
+| Shendriks (2026) | C# .NET 10 / i7-12700H | 1.000 | 1,88 ms | 0,39 ms | 4,8× |
+| Bu proje | C++ / i5-12450H | 10.000 | 310,5 ms | 1,45 ms | 213,6× |
+| Raduacg (Godot) | GDScript | 10.000 | ~1.500 ms | 8–15 ms | ~100–187× |
+| CST Solution (2026) | JS / Node 23, Apple M3 | 10.000 | 52,4 ms | 0,89 ms | ~59× |
+| Bu proje | C++ / i5-12450H | 20.000 | 1.342 ms | 3,30 ms | 406× |
+| m2-md (2026) | TypeScript | 20.000 | 199.990.000 aday | 14.323 aday | 13.963× az aday |
+| Bu proje (hücre 8) | C++ / i5-12450H | 20.000 | 199.990.000 aday | 15.035 aday | 13.302× az aday |
+
+- **Shendriks** ile aynı sınıf donanımda (i7-12700H vs i5-12450H) brute force
+  süresi %17 içinde: 1,88 ms vs 1,56 ms. Bu, ölçüm düzeneğimizin makul
+  olduğunun iyi bir göstergesi. Hash tarafındaki fark sahne yoğunluğundan
+  (onların 640×360 dünyasında 32×32 kutular çok daha sık) kaynaklanıyor.
+- **m2-md** ile hücre/nesne oranı eşitlendiğinde aday azaltma neredeyse
+  birebir: 14.323 vs 15.035 aday (20.000 nesne). Bu, broad-phase'in
+  "hiçbir gerçek çarpışmayı kaçırmama" özelliğinin bağımsız bir doğrulaması.
+- **CST Solution** yoğun sahnede (10.000 nesnede 3.238 gerçek çakışma)
+  hücre 16 ile 12.678 aday testi raporluyor; bizim seyrek sahnemizde 842
+  çakışma için 20.534 aday çıkıyor. Hücreyi 4'e indirince bizde de
+  aday/çakışma oranı 4,1'e düşüyor (3.437 / 842) ve onların 3,9 oranına
+  yaklaşıyor; ancak hash tablosu maliyeti süreyi iki katına çıkarıyor.
+  Yani "daha küçük hücre = daha iyi" değil; yoğunluğa göre denge gerekiyor.
+- **CST Solution**'ın hücre boyutu taraması da bizimkiyle aynı yönü
+  gösteriyor: çok küçük hücrelerde hash yükü, çok büyük hücrelerde aday
+  patlaması. Onların yoğun sahnesinde optimum 2–4× nesne boyu; bizim seyrek
+  sahnemizde 16.
+
+Kaynaklar:
+
+- S. Hendriks, "Shmup Devlog #3 — Collisions", 2026.
+  <https://shendriks.dev/devlog/2d-shmup/0003-collisions>
+- Raduacg, "Broadphase Collision (Spatial Hashing)", game-mechanics-optimizations.
+  <https://github.com/raduacg/game-mechanics-optimizations>
+- m2-md, "Shaking Hands with Everyone — Broad-Phase Collision & Spatial Hashing".
+  <https://github.com/m2-md/broad-phase-collision-spatial-hash>
+- CST Solution, "At how many objects does naive collision detection break?", 2026.
+  <https://cstsolution.com/blog/collision-broadphase>
+- J. Bruce, "Broad-Phase Collision Detection with CUDA", CMU thesis, Bölüm 3.
+  <https://cs.cmu.edu/~jbruce/thesis/chapters/thesis-ch03.pdf>
 
 ## Deney planı (tam tablo)
 
@@ -245,7 +360,8 @@ iki dil birebir aynı girdiyle karşılaştırılacak. Python'da ilk çalıştı
 
 1. Python implementasyonu (`python/`): aynı sınıf hiyerarşisi, aynı CDW1
    okuyucu, `time.perf_counter` + `tracemalloc` / `psutil` ölçümleri.
-2. Aynı N seti için Python taraması → `measurements/python_results.csv`.
+2. Aynı N seti ve `cellSize = 16` için Python taraması →
+   `measurements/python_results.csv`.
 3. Grafikler: süre–N (log-log, 4 eğri), bellek–N, C++/Python hızlanma oranı.
 4. Rapor: UML (PlantUML), pseudocode, ölçüm ortamı ve yorumlar.
 5. Excel kaydı: grup üyeleri + dil çifti + proje adı.

@@ -21,7 +21,7 @@ struct Options {
     std::string mode = "both"; ///< brute | hash | both
     int repeat = 3;
     std::uint64_t seed = 12345;
-    double cellSize = 4.0;
+    double cellSize = 16.0;
     double worldSize = 0.0; ///< 0 => auto
     std::string csvPath;
     std::string exportPath;
@@ -43,6 +43,7 @@ struct TimingStats {
 struct RunResult {
     std::vector<double> times;
     std::size_t collisions = 0;
+    std::size_t candidateTests = 0;
 };
 
 const char* compilerName() {
@@ -77,7 +78,7 @@ void printUsage(const char* exe) {
         "  --mode <mode>      brute | hash | both (default both)\n"
         "  --repeat <int>     runs per mode (default 3)\n"
         "  --seed <uint>      RNG seed (default 12345)\n"
-        "  --cell <double>    spatial-hash cell size (default 4)\n"
+        "  --cell <double>    spatial-hash cell size (default 16)\n"
         "  --world <double>   world side length, 0 = auto (default 0)\n"
         "  --csv <path>       append a result row to this CSV file\n"
         "  --export <path>    write the generated scene as CDW1 binary\n"
@@ -181,12 +182,20 @@ RunResult runMode(collision::CollisionEngine& engine, const std::string& mode,
         result.times.push_back(
             std::chrono::duration<double>(end - start).count());
     }
+
+    if (mode == "hash") {
+        result.candidateTests = engine.lastCandidateTests();
+    } else {
+        const std::size_t n = engine.size();
+        result.candidateTests = n * (n - 1) / 2;
+    }
     return result;
 }
 
 void appendCsv(const Options& opts, const std::string& mode,
                const TimingStats& stats, std::size_t collisions,
-               const MemoryInfo& memory, double worldSize) {
+               std::size_t candidateTests, const MemoryInfo& memory,
+               double worldSize) {
     bool needHeader = false;
     {
         std::ifstream in(opts.csvPath);
@@ -200,13 +209,15 @@ void appendCsv(const Options& opts, const std::string& mode,
     }
     if (needHeader) {
         out << "n,mode,repeats,mean_sec,min_sec,max_sec,collisions,"
-               "peak_rss_kb,rss_kb,cell_size,world_size,seed,compiler\n";
+               "candidate_tests,peak_rss_kb,rss_kb,cell_size,world_size,seed,"
+               "compiler\n";
     }
     out << std::fixed << std::setprecision(6) << opts.n << ',' << mode << ','
         << opts.repeat << ',' << stats.mean << ',' << stats.min << ','
-        << stats.max << ',' << collisions << ',' << memory.peakKb << ','
-        << memory.rssKb << ',' << std::setprecision(3) << opts.cellSize << ','
-        << worldSize << ',' << opts.seed << ',' << compilerName() << '\n';
+        << stats.max << ',' << collisions << ',' << candidateTests << ','
+        << memory.peakKb << ',' << memory.rssKb << ','
+        << std::setprecision(3) << opts.cellSize << ',' << worldSize << ','
+        << opts.seed << ',' << compilerName() << '\n';
 }
 
 } // namespace
@@ -267,16 +278,16 @@ int main(int argc, char** argv) {
         if (!opts.quiet) {
             std::printf(
                 "[%s] n=%d repeats=%d mean=%.6fs min=%.6fs max=%.6fs "
-                "collisions=%zu peak=%.1fMB rss=%.1fMB\n",
+                "collisions=%zu candidates=%zu peak=%.1fMB rss=%.1fMB\n",
                 mode.c_str(), opts.n, opts.repeat, stats.mean, stats.min,
-                stats.max, result.collisions,
+                stats.max, result.collisions, result.candidateTests,
                 static_cast<double>(memory.peakKb) / 1024.0,
                 static_cast<double>(memory.rssKb) / 1024.0);
         }
 
         if (!opts.csvPath.empty()) {
-            appendCsv(opts, mode, stats, result.collisions, memory,
-                      config.size);
+            appendCsv(opts, mode, stats, result.collisions,
+                      result.candidateTests, memory, config.size);
         }
     }
 

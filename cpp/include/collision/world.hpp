@@ -13,7 +13,7 @@ namespace collision {
 struct WorldConfig {
     int count = 1000;
     double size = 0.0; ///< 0 => auto (10 * sqrt(count))
-    double cellSize = 4.0;
+    double cellSize = 16.0;
     std::uint64_t seed = 12345;
     double circleRatio = 0.5;
     double minRadius = 0.5;
