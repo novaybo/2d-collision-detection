@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="115.00" y="95.00" width="750.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
+<line x1="137.41" y1="95.00" x2="137.41" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="137.41" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<line x1="368.68" y1="95.00" x2="368.68" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="368.68" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<line x1="599.94" y1="95.00" x2="599.94" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="599.94" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">100.000</text>
+<line x1="831.21" y1="95.00" x2="831.21" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="831.21" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000.000</text>
+<line x1="115.00" y1="525.00" x2="865.00" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="529.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10³</text>
+<line x1="115.00" y1="477.22" x2="865.00" y2="477.22" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="481.22" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10⁴</text>
+<line x1="115.00" y1="429.44" x2="865.00" y2="429.44" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="433.44" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10⁵</text>
+<line x1="115.00" y1="381.67" x2="865.00" y2="381.67" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="385.67" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10⁶</text>
+<line x1="115.00" y1="333.89" x2="865.00" y2="333.89" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="337.89" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10⁷</text>
+<line x1="115.00" y1="286.11" x2="865.00" y2="286.11" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="290.11" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10⁸</text>
+<line x1="115.00" y1="238.33" x2="865.00" y2="238.33" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="242.33" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10⁹</text>
+<line x1="115.00" y1="190.56" x2="865.00" y2="190.56" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="194.56" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10¹⁰</text>
+<line x1="115.00" y1="142.78" x2="865.00" y2="142.78" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="146.78" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10¹¹</text>
+<line x1="115.00" y1="95.00" x2="865.00" y2="95.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="103.00" y="99.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10¹²</text>
+<text x="490.00" y="581.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0">Nesne sayısı (N)</text>
+<text x="45.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 45.00 310.00)">Aday çift sayısı (log ölçek)</text>
+<text x="115.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Narrow-phase&#x27;e giden aday çift sayısı</text>
+<text x="115.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Brute force tüm çiftleri dener; spatial hash yalnızca komşu hücreleri</text>
+<polyline points="137.41,396.07 368.68,300.50 599.94,204.94 761.59,138.15 831.21,109.38" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="137.41" cy="396.07" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="368.68" cy="300.50" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="599.94" cy="204.94" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="761.59" cy="138.15" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="831.21" cy="109.38" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="137.41,512.30 368.68,462.29 599.94,414.54 761.59,381.14 831.21,366.71" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="137.41" cy="512.30" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="368.68" cy="462.29" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="599.94" cy="414.54" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="761.59" cy="381.14" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="831.21" cy="366.71" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="691.21" y="121.38" width="128.00" height="21.00" rx="5" fill="#ffffff" stroke="#d64545" stroke-width="1.0" opacity="0.96"/>
+<text x="699.21" y="135.38" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#d64545" text-anchor="start" font-weight="bold" opacity="1.0">≈500 milyar çift</text>
+<rect x="628.21" y="332.71" width="191.00" height="21.00" rx="5" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.0" opacity="0.96"/>
+<text x="636.21" y="346.71" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2b6cb0" text-anchor="start" font-weight="bold" opacity="1.0">2,06 milyon (243.119× az)</text>
+<rect x="133.00" y="113.00" width="215.10" height="66.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
+<line x1="147.00" y1="129.00" x2="181.00" y2="129.00" stroke="#d64545" stroke-width="2.6" opacity="1.0"/>
+<circle cx="164.00" cy="129.00" r="3.6" fill="#d64545" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="189.00" y="133.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Brute force adayları</text>
+<line x1="147.00" y1="154.00" x2="181.00" y2="154.00" stroke="#2b6cb0" stroke-width="2.6" opacity="1.0"/>
+<circle cx="164.00" cy="154.00" r="3.6" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="189.00" y="158.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Spatial hash adayları</text>
+</svg>

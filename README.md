@@ -20,8 +20,9 @@ bellek yönetimi açısından karşılaştırılmasını hedefler.
 | Birim / doğruluk testleri | ✅ tamam |
 | ASan + UBSan doğrulaması | ✅ temiz |
 | Hücre boyutu taraması | ✅ tamam |
+| Grafikler + HTML dashboard | ✅ tamam |
 | Python implementasyonu | ⬜ sırada |
-| Grafikler ve rapor | ⬜ sırada |
+| Rapor (UML, pseudocode) | ⬜ sırada |
 
 ## Klasör yapısı
 
@@ -39,7 +40,7 @@ OOP/
 ├── python/                  # Python implementasyonu (sırada)
 ├── measurements/            # cpp_results.csv, cell_sweep.csv
 ├── data/                    # paylaşılan sahne dosyaları (CDW1)
-└── report/                  # UML, pseudocode, rapor
+└── report/                  # plot_results.py, figures/, UML, pseudocode
 ```
 
 ## Sınıf tasarımı
@@ -183,8 +184,10 @@ REPEAT=5 BRUTE_MAX=10000 ./cpp/run_benchmarks.sh
 ```
 
 `BRUTE_MAX` üstündeki N'lerde O(N²) çalıştırılmaz; süre O(N²) ölçeklemesinden
-ekstrapole edilir. 1M nesnede tek bir brute force turu yaklaşık 52 dakika
-sürdüğü için bu bilinçli bir sınırdır.
+ekstrapole edilir. 1M nesnede tek bir brute force turu yaklaşık 63 dakika
+sürdüğü için bu bilinçli bir sınırdır. 100.000 nesne ise tek seferlik olarak
+gerçekten ölçülmüştür (37,62 s); 500k ve 1M bu ölçülen noktadan ekstrapole
+edilir.
 
 ### CDW1 sahne formatı
 
@@ -244,17 +247,19 @@ Ortam:
 |---:|---:|---:|---:|---:|---:|
 | 1.000 | 0,001562 | 0,000209 | 7,5× | 499.500 → 1.844 (271×) | 4,0 MB |
 | 10.000 | 0,310523 | 0,001454 | 213,6× | 49.995.000 → 20.534 (2.435×) | 5,1 MB |
-| 100.000 | — (≈31,1) | 0,021950 | ≈1.415× | 4.999.950.000 → 205.139 (24.373×) | 15,2 MB |
-| 500.000 | — (≈776) | 0,205947 | ≈3.769× | 124.999.750.000 → 1.025.563 (121.884×) | 59,8 MB |
-| 1.000.000 | — (≈3.105) | 0,498267 | ≈6.232× | 499.999.500.000 → 2.056.595 (243.119×) | 115,7 MB |
+| 100.000 | 37,624 | 0,021950 | 1.714× | 4.999.950.000 → 205.139 (24.373×) | 15,2 MB |
+| 500.000 | — (≈941) | 0,205947 | ≈4.567× | 124.999.750.000 → 1.025.563 (121.884×) | 59,8 MB |
+| 1.000.000 | — (≈3.762) | 0,498267 | ≈7.551× | 499.999.500.000 → 2.056.595 (243.119×) | 115,7 MB |
 
-Parantez içi değerler O(N²) ölçeklemesinden ekstrapoledir; ölçülen değil.
-Ham veriler: `measurements/cpp_results.csv`.
+100.000 brute force değeri ölçülmüştür (tek tur). 500k–1M değerleri bu ölçülen
+noktadan O(N²) ölçeklemesiyle ekstrapoledir; 100k'da ölçülen 37,6 s, eski
+ekstrapolasyonun (31,1 s) önbellek etkileri yüzünden iyimser kaldığını
+gösteriyor. Ham veriler: `measurements/cpp_results.csv`.
 
 Gözlemler:
 
-- Hash modu 1M nesnede ~0,5 s; brute force aynı boyutta teorik olarak
-  ~52 dakika. Hızlanma N ile büyüyor.
+- Hash modu 1M nesnede ~0,5 s; brute force aynı boyutta ekstrapolasyonla
+  ~63 dakika. Hızlanma N ile büyüyor.
 - Aday testi azaltma oranı da N ile büyüyor: 1M'de 500 milyar çift yerine
   ~2 milyon narrow-phase testi.
 - Hash'in bellek maliyeti N ile doğrusal artıyor (hücre başına `vector`
@@ -293,6 +298,36 @@ süre hem bellek açısından en iyi denge; 32'den sonra aday patlaması süreyi
 tekrar yükseltiyor. Literatürdeki "hücre ≈ nesne boyutunun 2–4 katı" kuralı
 yoğun sahneler için geçerli; bizim sabit ama düşük yoğunluklu sahnemizde
 optimum daha büyük hücreye kayıyor.
+
+## Görselleştirme
+
+Ölçümlerden yayın kalitesinde grafikler ve tek sayfalık bir HTML dashboard
+üretilir. **matplotlib/numpy gerekmez**; betik yalnızca Python standart
+kütüphanesiyle SVG yazar, PNG'ye çevirmek için `rsvg-convert`, özet montaj
+için ImageMagick kullanır.
+
+```bash
+cd OOP
+python3 report/plot_results.py
+```
+
+Çıktılar `report/figures/` altına yazılır:
+
+| Dosya | İçerik |
+|---|---|
+| `fig1_time_vs_n` | Süre–N, log-log (brute ölçülen + ekstrapolasyon, hash) |
+| `fig2_memory_vs_n` | Tepe RSS–N |
+| `fig3_speedup_vs_n` | Hash'in brute force'a göre hızlanması |
+| `fig4_candidates_vs_n` | Narrow-phase aday çift sayısı |
+| `fig5_cell_time` | Hücre boyutu → süre (100k ve 1M) |
+| `fig6_cell_memory` | Hücre boyutu → bellek (100k ve 1M) |
+| `fig7_literature` | Literatürle hızlanma oranı karşılaştırması |
+| `overview.png` | İlk dört grafiğin 2×2 özeti |
+| `dashboard.html` | Tüm grafikler + öne çıkan metrikler (tek dosya) |
+
+Her şekil hem `.svg` (vektör, rapora gömülebilir) hem `.png` (1600 px) olarak
+üretilir. `dashboard.html` SVG'leri satır içine gömer, yani tek başına
+taşınabilir. Sayı biçimi Türkçe (binlik nokta, ondalık virgül).
 
 ## Literatür karşılaştırması
 
@@ -362,6 +397,6 @@ iki dil birebir aynı girdiyle karşılaştırılacak. Python'da ilk çalıştı
    okuyucu, `time.perf_counter` + `tracemalloc` / `psutil` ölçümleri.
 2. Aynı N seti ve `cellSize = 16` için Python taraması →
    `measurements/python_results.csv`.
-3. Grafikler: süre–N (log-log, 4 eğri), bellek–N, C++/Python hızlanma oranı.
+3. Grafiklere Python eğrilerini ekle (süre–N, bellek–N, C++/Python oranı).
 4. Rapor: UML (PlantUML), pseudocode, ölçüm ortamı ve yorumlar.
 5. Excel kaydı: grup üyeleri + dil çifti + proje adı.

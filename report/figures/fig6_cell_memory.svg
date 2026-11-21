@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="105.00" y="95.00" width="760.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
+<line x1="123.39" y1="95.00" x2="123.39" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="123.39" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1</text>
+<line x1="244.39" y1="95.00" x2="244.39" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="244.39" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">2</text>
+<line x1="365.38" y1="95.00" x2="365.38" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="365.38" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">4</text>
+<line x1="486.37" y1="95.00" x2="486.37" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="486.37" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">8</text>
+<line x1="607.37" y1="95.00" x2="607.37" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="607.37" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">16</text>
+<line x1="728.36" y1="95.00" x2="728.36" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="728.36" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">32</text>
+<line x1="849.36" y1="95.00" x2="849.36" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="849.36" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">64</text>
+<line x1="105.00" y1="525.00" x2="865.00" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="529.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">0</text>
+<line x1="105.00" y1="445.37" x2="865.00" y2="445.37" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="449.37" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">50</text>
+<line x1="105.00" y1="365.74" x2="865.00" y2="365.74" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="369.74" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">100</text>
+<line x1="105.00" y1="286.11" x2="865.00" y2="286.11" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="290.11" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">150</text>
+<line x1="105.00" y1="206.48" x2="865.00" y2="206.48" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="210.48" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">200</text>
+<line x1="105.00" y1="126.85" x2="865.00" y2="126.85" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="130.85" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">250</text>
+<text x="485.00" y="581.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0">Hücre boyutu (cellSize)</text>
+<text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Tepe bellek (MB)</text>
+<text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Hücre boyutunun belleğe etkisi</text>
+<text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Küçük hücre = daha çok boş hücre = daha çok bellek</text>
+<polyline points="123.39,364.25 244.39,452.93 365.38,480.46 486.37,493.58 607.37,500.81 728.36,503.40" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="123.39" cy="364.25" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="244.39" cy="452.93" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="365.38" cy="480.46" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="486.37" cy="493.58" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="607.37" cy="500.81" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="728.36" cy="503.40" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="365.38,136.93 486.37,268.18 607.37,340.64 728.36,366.22 849.36,376.27" fill="none" stroke="#b7791f" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="365.38" cy="136.93" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="486.37" cy="268.18" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="607.37" cy="340.64" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="728.36" cy="366.22" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="849.36" cy="376.27" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="123.00" y="113.00" width="158.30" height="66.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
+<line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#2b6cb0" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="129.00" r="3.6" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="133.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">N = 100.000</text>
+<line x1="137.00" y1="154.00" x2="171.00" y2="154.00" stroke="#b7791f" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="154.00" r="3.6" fill="#b7791f" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="158.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">N = 1.000.000</text>
+</svg>
