@@ -18,7 +18,7 @@ ifeq ($(HAVE_SDL),yes)
 ALL_TARGETS += $(BUILD_DIR)/collision_animate
 endif
 
-.PHONY: all bench test animate clean
+.PHONY: all bench test animate run clean
 
 all: $(ALL_TARGETS)
 
@@ -44,6 +44,9 @@ test: $(BUILD_DIR)/collision_tests
 	./$(BUILD_DIR)/collision_tests
 
 animate: $(BUILD_DIR)/collision_animate
+
+run: $(BUILD_DIR)/collision_animate
+	./$(BUILD_DIR)/collision_animate
 
 clean:
 	rm -rf $(BUILD_DIR)
