@@ -1,0 +1,80 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class Shape {
+  - id: int
+  - x: double
+  - y: double
+  + id(): int
+  + x(): double
+  + y(): double
+  + aabb(): AABB {abstract}
+  + intersects(Shape&): bool {abstract}
+  + intersectsCircle(Circle&): bool {abstract}
+  + intersectsRectangle(Rectangle&): bool {abstract}
+}
+
+class Circle {
+  - radius: double
+  + radius(): double
+  + aabb(): AABB
+  + intersectsCircle(Circle&): bool
+  + intersectsRectangle(Rectangle&): bool
+}
+
+class Rectangle {
+  - width: double
+  - height: double
+  + width(): double
+  + height(): double
+  + aabb(): AABB
+  + intersectsCircle(Circle&): bool
+  + intersectsRectangle(Rectangle&): bool
+}
+
+class AABB {
+  + minX: double
+  + minY: double
+  + maxX: double
+  + maxY: double
+  + overlaps(AABB&): bool
+}
+
+class SpatialHash {
+  - cellSize: double
+  - invCellSize: double
+  - cells: map<int64, vector<int>>
+  + insert(AABB&, int): void
+  + bucket(int64): vector<int>*
+  + cellX(double): int
+  + cellY(double): int
+  + keyFor(int, int): int64
+}
+
+class CollisionEngine {
+  - shapes: vector<unique_ptr<Shape>>
+  - hash: SpatialHash
+  - stamps: vector<int>
+  + addShape(unique_ptr<Shape>): void
+  + forEachBruteForce(callback): size_t
+  + forEachBroadPhase(callback): size_t
+  + detectBruteForce(): vector<CollisionPair>
+  + detectBroadPhase(): vector<CollisionPair>
+}
+
+class WorldConfig {
+  + count: int
+  + size: double
+  + cellSize: double
+  + seed: uint64
+}
+
+Shape <|-- Circle
+Shape <|-- Rectangle
+Shape ..> AABB : creates
+CollisionEngine o-- Shape : owns
+CollisionEngine *-- SpatialHash : composition
+SpatialHash ..> AABB : reads
+WorldConfig ..> CollisionEngine : configures
+@enduml
