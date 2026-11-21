@@ -23,6 +23,13 @@ public:
     double x() const noexcept { return x_; }
     double y() const noexcept { return y_; }
 
+    /// Move the shape. Used by the interactive viewer; the broad phase
+    /// rebuilds its grid every pass, so no cached state needs updating.
+    void setPosition(double x, double y) noexcept {
+        x_ = x;
+        y_ = y;
+    }
+
     /// Bounding box in world space (used by the broad phase).
     virtual AABB aabb() const = 0;
 

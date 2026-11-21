@@ -46,6 +46,7 @@ public:
     }
 
     std::size_t size() const noexcept { return shapes_.size(); }
+    Shape& shapeAt(std::size_t i) { return *shapes_[i]; }
     const Shape& shapeAt(std::size_t i) const { return *shapes_[i]; }
 
     double cellSize() const noexcept { return hash_.cellSize(); }

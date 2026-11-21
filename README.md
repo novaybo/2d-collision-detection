@@ -21,6 +21,7 @@ bellek yönetimi açısından karşılaştırılmasını hedefler.
 | ASan + UBSan doğrulaması | ✅ temiz |
 | Hücre boyutu taraması | ✅ tamam |
 | Grafikler + HTML dashboard | ✅ tamam |
+| SDL2 canlı animasyon | ✅ tamam |
 | Python implementasyonu | ⬜ sırada |
 | Rapor (UML, pseudocode) | ⬜ sırada |
 
@@ -33,6 +34,7 @@ OOP/
 │   │                        # collision_engine, world
 │   ├── src/                 # .cpp implementasyonları
 │   ├── app/benchmark.cpp    # ölçüm aracı (CLI)
+│   ├── app/animate.cpp      # SDL2 canlı animasyon görüntüleyici
 │   ├── tests/               # doğruluk testleri
 │   ├── Makefile
 │   ├── CMakeLists.txt
@@ -139,7 +141,7 @@ Varsayılanlar:
 
 ```bash
 cd OOP/cpp
-make -j"$(nproc)"        # build/collision_bench, build/collision_tests
+make -j"$(nproc)"        # bench + tests (+ animate, SDL2 varsa)
 make test                # doğruluk testleri
 ```
 
@@ -328,6 +330,56 @@ python3 report/plot_results.py
 Her şekil hem `.svg` (vektör, rapora gömülebilir) hem `.png` (1600 px) olarak
 üretilir. `dashboard.html` SVG'leri satır içine gömer, yani tek başına
 taşınabilir. Sayı biçimi Türkçe (binlik nokta, ondalık virgül).
+
+### Canlı animasyon (SDL2)
+
+Statik benchmark sahnelerinin yanında, aynı `Shape` / `CollisionEngine`
+sınıflarını kullanan hareketli bir görüntüleyici var. Şekiller dünya
+sınırlarından ve birbirlerinden sekerek hareket eder; her karede geniş faz
+yeniden kurulur ve çarpışan nesneler turuncu parlar. HUD'da mod, FPS, kare
+süresi, çarpışma sayısı ve aday testi sayısı canlı görünür.
+
+Gereksinimler: `sdl2`, `sdl2_ttf` (Arch: `pacman -S sdl2 sdl2_ttf`).
+
+```bash
+cd OOP/cpp
+make animate
+./build/collision_animate --n 400
+```
+
+Kontroller: `Boşluk` duraklat · `H` hash/brute geçişi · `G` ızgara ·
+`R` sahneyi yenile · `Esc` çık.
+
+Örnek seçenekler:
+
+```bash
+# 1000 nesne, brute force ile başla
+./build/collision_animate --n 1000 --mode brute
+
+# Farklı hücre boyutu ve dünya
+./build/collision_animate --n 800 --cell 40 --world 2000x1250
+
+# Pencere açmadan 240 kare simüle et ve son kareyi kaydet (BMP)
+./build/collision_animate --n 400 --frames 240 \
+    --shot /tmp/anim.bmp --headless
+```
+
+`--headless` SDL'nin dummy video sürücüsünü kullanır; ekran olmadan kare
+üretmek için. `--shot` BMP yazar; PNG'ye çevirmek için
+`magick anim.bmp anim.png`.
+
+Ekran görüntüleri: `report/figures/animation_hash.png` (spatial hash) ve
+`report/figures/animation_brute.png` (brute force). İkisi de aynı sahnede
+400 nesne; HUD'daki `aday` satırı farkı doğrudan gösterir
+(hash ~674, brute 79.800).
+
+CMake ile:
+
+```bash
+cmake -S OOP/cpp -B OOP/cpp/build-cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build OOP/cpp/build-cmake -j
+# SDL2 bulunamazsa collision_animate hedefi atlanır
+```
 
 ## Literatür karşılaştırması
 
