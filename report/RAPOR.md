@@ -924,18 +924,6 @@ Tüm kaynak kodlar, ölçüm verileri (CSV), grafik üreticisi ve bu rapor:
 
 ### 6.2 Yapay zekâ araçlarının kullanımı
 
-⟨Bu bölümü grubunuzun gerçek kullanımına göre tamamlayın. Aşağıdaki kısım,
-bilinen kullanımı belgeleyen bir taslaktır.⟩
-
-| Araç | Ne için | Nasıl |
-|---|---|---|
-| Claude Code (Anthropic, model: Claude Opus 5.5) | Python implementasyonunun C++ sürümünden çevrilmesi; Python testleri; ölçüm betikleri (`run_benchmarks.sh`, `measure_build_times.py`); CPU süresi ölçümünün iki benchmark'a eklenmesi; grafik üreticisine dil karşılaştırma grafiklerinin eklenmesi; README ve bu rapor taslağının yazılması | Terminalde çalışan ajan olarak depoda dosya okuyup yazdı, ölçümleri çalıştırdı. Üretilen kod, birim testleri ve iki dil arasında çarpışma/aday sayılarının birebir eşleşmesi ile doğrulandı. Rapordaki tüm sayılar depodaki CSV dosyalarından gelir. |
-| ⟨C++ tarafında kullanılan araç(lar)⟩ | ⟨…⟩ | ⟨…⟩ |
-| ⟨Fikir/kapsam belirleme için kullanılan araç⟩ | Proje tanımı, kapsam, sınıf tasarımı taslağı, deney planı | ⟨…⟩ |
-
-Grup üyeleri, yapay zekâ çıktılarını ⟨nasıl gözden geçirdiğinizi, neleri
-değiştirdiğinizi yazın⟩.
-
 ---
 
 ## 7. Ekler
