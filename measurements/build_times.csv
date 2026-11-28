@@ -1,0 +1,11 @@
+lang,step,config,repeats,mean_sec,min_sec,max_sec,cpu_sec,size_bytes
+cpp,clean_build,O0,3,1.851563,1.846609,1.857519,1.837932,216080
+cpp,incremental_build,O0,3,0.950819,0.938085,0.964441,0.945534,216080
+cpp,clean_build,O2,3,2.348060,2.342232,2.353485,2.336542,65520
+cpp,incremental_build,O2,3,1.338763,1.336507,1.340021,1.331662,65520
+cpp,clean_build,O3-native,3,2.440802,2.425072,2.455591,2.423829,68616
+cpp,incremental_build,O3-native,3,1.384943,1.380430,1.387286,1.377640,68616
+python,bytecode_compile,compileall,3,0.042113,0.037214,0.050292,0.040399,47889
+python,interpreter_start,bare,3,0.008988,0.008299,0.010189,0.008665,
+python,import,cold_no_pyc,3,0.024242,0.022832,0.025876,0.023850,21615
+python,import,warm_pyc,3,0.020372,0.018504,0.021967,0.019957,47889

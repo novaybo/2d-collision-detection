@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include <sys/resource.h>
+
 #include "collision/collision_engine.hpp"
 #include "collision/world.hpp"
 
@@ -44,7 +46,25 @@ struct RunResult {
     std::vector<double> times;
     std::size_t collisions = 0;
     std::size_t candidateTests = 0;
+    double cpuUserSec = 0.0; ///< user CPU time over all repeats
+    double cpuSysSec = 0.0;  ///< system CPU time over all repeats
+    double wallSec = 0.0;    ///< wall time over all repeats
 };
+
+struct CpuTimes {
+    double user = 0.0;
+    double sys = 0.0;
+};
+
+CpuTimes readCpuTimes() {
+    rusage usage{};
+    getrusage(RUSAGE_SELF, &usage);
+    auto seconds = [](const timeval& tv) {
+        return static_cast<double>(tv.tv_sec) +
+               static_cast<double>(tv.tv_usec) / 1e6;
+    };
+    return {seconds(usage.ru_utime), seconds(usage.ru_stime)};
+}
 
 const char* compilerName() {
 #if defined(__clang__)
@@ -171,6 +191,7 @@ RunResult runMode(collision::CollisionEngine& engine, const std::string& mode,
                   int repeat) {
     RunResult result;
     result.times.reserve(static_cast<std::size_t>(repeat));
+    const CpuTimes cpu0 = readCpuTimes();
     for (int r = 0; r < repeat; ++r) {
         const auto start = Clock::now();
         if (mode == "hash") {
@@ -181,6 +202,12 @@ RunResult runMode(collision::CollisionEngine& engine, const std::string& mode,
         const auto end = Clock::now();
         result.times.push_back(
             std::chrono::duration<double>(end - start).count());
+    }
+    const CpuTimes cpu1 = readCpuTimes();
+    result.cpuUserSec = cpu1.user - cpu0.user;
+    result.cpuSysSec = cpu1.sys - cpu0.sys;
+    for (const double t : result.times) {
+        result.wallSec += t;
     }
 
     if (mode == "hash") {
@@ -195,7 +222,7 @@ RunResult runMode(collision::CollisionEngine& engine, const std::string& mode,
 void appendCsv(const Options& opts, const std::string& mode,
                const TimingStats& stats, std::size_t collisions,
                std::size_t candidateTests, const MemoryInfo& memory,
-               double worldSize) {
+               double worldSize, const RunResult& run) {
     bool needHeader = false;
     {
         std::ifstream in(opts.csvPath);
@@ -210,14 +237,19 @@ void appendCsv(const Options& opts, const std::string& mode,
     if (needHeader) {
         out << "n,mode,repeats,mean_sec,min_sec,max_sec,collisions,"
                "candidate_tests,peak_rss_kb,rss_kb,cell_size,world_size,seed,"
-               "compiler\n";
+               "compiler,cpu_user_sec,cpu_sys_sec,cpu_pct\n";
     }
     out << std::fixed << std::setprecision(6) << opts.n << ',' << mode << ','
         << opts.repeat << ',' << stats.mean << ',' << stats.min << ','
         << stats.max << ',' << collisions << ',' << candidateTests << ','
         << memory.peakKb << ',' << memory.rssKb << ','
         << std::setprecision(3) << opts.cellSize << ',' << worldSize << ','
-        << opts.seed << ',' << compilerName() << '\n';
+        << opts.seed << ',' << compilerName() << ',' << std::setprecision(6)
+        << run.cpuUserSec << ',' << run.cpuSysSec << ',' << std::setprecision(1)
+        << (run.wallSec > 0.0
+                ? 100.0 * (run.cpuUserSec + run.cpuSysSec) / run.wallSec
+                : 0.0)
+        << '\n';
 }
 
 } // namespace
@@ -278,16 +310,19 @@ int main(int argc, char** argv) {
         if (!opts.quiet) {
             std::printf(
                 "[%s] n=%d repeats=%d mean=%.6fs min=%.6fs max=%.6fs "
-                "collisions=%zu candidates=%zu peak=%.1fMB rss=%.1fMB\n",
+                "collisions=%zu candidates=%zu peak=%.1fMB rss=%.1fMB cpu=%.1f%%\n",
                 mode.c_str(), opts.n, opts.repeat, stats.mean, stats.min,
                 stats.max, result.collisions, result.candidateTests,
                 static_cast<double>(memory.peakKb) / 1024.0,
-                static_cast<double>(memory.rssKb) / 1024.0);
+                static_cast<double>(memory.rssKb) / 1024.0,
+                result.wallSec > 0.0 ? 100.0 * (result.cpuUserSec + result.cpuSysSec) /
+                                           result.wallSec
+                                     : 0.0);
         }
 
         if (!opts.csvPath.empty()) {
             appendCsv(opts, mode, stats, result.collisions,
-                      result.candidateTests, memory, config.size);
+                      result.candidateTests, memory, config.size, result);
         }
     }
 

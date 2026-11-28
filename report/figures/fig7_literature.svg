@@ -16,26 +16,34 @@
 <line x1="105.00" y1="138.15" x2="865.00" y2="138.15" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
 <line x1="105.00" y1="95.00" x2="865.00" y2="95.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
 <text x="93.00" y="99.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">1.000</text>
-<rect x="141.48" y="399.82" width="79.04" height="125.18" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="181.00" y="390.82" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">7,5×</text>
-<text x="181.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Bu proje</text>
-<text x="181.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
-<rect x="293.48" y="427.88" width="79.04" height="97.12" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="333.00" y="418.88" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">4,8×</text>
-<text x="333.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Shendriks</text>
-<text x="333.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
-<rect x="445.48" y="191.09" width="79.04" height="333.91" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="485.00" y="182.09" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">213,6×</text>
-<text x="485.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Bu proje</text>
+<rect x="131.06" y="378.72" width="56.46" height="146.28" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="159.29" y="369.72" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">10,5×</text>
+<text x="159.29" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">C++</text>
+<text x="159.29" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<rect x="239.63" y="275.12" width="56.46" height="249.88" rx="5" fill="#6b46c1" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="267.86" y="266.12" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#6b46c1" text-anchor="middle" font-weight="bold" opacity="1.0">55,4×</text>
+<text x="267.86" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Python</text>
+<text x="267.86" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<rect x="348.20" y="427.88" width="56.46" height="97.12" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="376.43" y="418.88" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">4,8×</text>
+<text x="376.43" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Shendriks C#</text>
+<text x="376.43" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<rect x="456.77" y="193.84" width="56.46" height="331.16" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="485.00" y="184.84" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">204,4×</text>
+<text x="485.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">C++</text>
 <text x="485.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
-<rect x="597.48" y="221.81" width="79.04" height="303.19" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="637.00" y="212.81" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">≈130×</text>
-<text x="637.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Raduacg</text>
-<text x="637.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
-<rect x="749.48" y="271.50" width="79.04" height="253.50" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="789.00" y="262.50" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">58,7×</text>
-<text x="789.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">CST Solution</text>
-<text x="789.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<rect x="565.34" y="137.59" width="56.46" height="387.41" rx="5" fill="#6b46c1" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="593.57" y="128.59" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#6b46c1" text-anchor="middle" font-weight="bold" opacity="1.0">504,5×</text>
+<text x="593.57" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Python</text>
+<text x="593.57" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<rect x="673.91" y="221.81" width="56.46" height="303.19" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="702.14" y="212.81" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">≈130,4×</text>
+<text x="702.14" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Raduacg</text>
+<text x="702.14" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<rect x="782.49" y="271.50" width="56.46" height="253.50" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="810.71" y="262.50" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">58,7×</text>
+<text x="810.71" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">CST JS</text>
+<text x="810.71" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
 <text x="485.00" y="591.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0">Kaynak / N</text>
 <text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Hızlanma (×, log ölçek)</text>
 <text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Literatürle hızlanma oranı karşılaştırması</text>

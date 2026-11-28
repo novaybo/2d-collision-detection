@@ -43,16 +43,21 @@
 <div class="wrap">
   <h1>2B Çarpışma Tespiti Motoru — Deney Görselleri</h1>
   <p class="lead">
-    C++ implementasyonunun ölçümleri. Tüm grafikler
-    <code>measurements/cpp_results.csv</code> ve
+    C++ ve Python implementasyonlarının ölçümleri. Tüm grafikler
+    <code>measurements/cpp_results.csv</code>,
+    <code>measurements/python_results.csv</code> ve
     <code>measurements/cell_sweep.csv</code> dosyalarından üretilir.
     Ortam: Intel i5-12450H, 7,5 GiB RAM, Omarchy / Linux 7.2.14,
-    g++ 16.2.1 (<code>-O3 -march=native</code>), 5 tekrar ortalaması.
+    g++ 16.2.1 (<code>-O3 -march=native</code>) ve CPython 3.14.10;
+    iki dil aynı CDW1 sahnelerini işler.
   </p>
-  <div class="cards"><div class="card"><div class="label">1M nesne · hash</div><div class="big">498,3 ms</div></div>
-<div class="card"><div class="label">1M · tahmini hızlanma</div><div class="big">7.551×</div></div>
+  <div class="cards"><div class="card"><div class="label">1M nesne · hash</div><div class="big">412,3 ms</div></div>
+<div class="card"><div class="label">1M · tahmini hızlanma</div><div class="big">8.510×</div></div>
 <div class="card"><div class="label">1M · aday azaltma</div><div class="big">243.119×</div></div>
-<div class="card"><div class="label">1M · tepe bellek</div><div class="big">115,7 MB</div></div></div>
+<div class="card"><div class="label">1M · tepe bellek</div><div class="big">115,8 MB</div></div>
+<div class="card"><div class="label">1M · Python hash</div><div class="big">4,93 s</div></div>
+<div class="card"><div class="label">1M · Python / C++ (hash)</div><div class="big">11,9×</div></div>
+<div class="card"><div class="label">1M · Python tepe bellek</div><div class="big">386,7 MB</div></div></div>
   <figure><h2>Çalışma süresi – nesne sayısı</h2>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
 <rect width="100%" height="100%" fill="#ffffff"/>
@@ -103,24 +108,24 @@
 <text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Süre (saniye, log ölçek)</text>
 <text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Çalışma süresi – nesne sayısı</text>
 <text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">C++ · i5-12450H · 5 tekrar ortalaması · cellSize=16 · dünya=10√N</text>
-<polyline points="596.41,225.32 760.21,150.18 830.76,117.82" fill="none" stroke="#d64545" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" stroke-dasharray="7 6"/>
-<circle cx="596.41" cy="225.32" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
-<circle cx="760.21" cy="150.18" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
-<circle cx="830.76" cy="117.82" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
-<polyline points="127.71,460.84 362.06,337.30 596.41,225.32" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="460.84" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="337.30" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="225.32" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<polyline points="127.71,507.79 362.06,462.51 596.41,399.15 760.21,346.89 830.76,326.26" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="507.79" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="462.51" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="399.15" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="760.21" cy="346.89" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="830.76" cy="326.26" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<rect x="760.76" y="294.26" width="58.00" height="21.00" rx="5" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.0" opacity="0.96"/>
-<text x="768.76" y="308.26" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2b6cb0" text-anchor="start" font-weight="bold" opacity="1.0">0,50 s</text>
-<rect x="669.76" y="127.82" width="149.00" height="21.00" rx="5" fill="#ffffff" stroke="#d64545" stroke-width="1.0" opacity="0.96"/>
-<text x="677.76" y="141.82" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#d64545" text-anchor="start" font-weight="bold" opacity="1.0">≈63 dk (ekstrapole)</text>
+<polyline points="596.41,226.95 760.21,151.81 830.76,119.45" fill="none" stroke="#d64545" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" stroke-dasharray="7 6"/>
+<circle cx="596.41" cy="226.95" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="760.21" cy="151.81" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="830.76" cy="119.45" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<polyline points="127.71,459.03 362.06,338.42 596.41,226.95" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="459.03" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="338.42" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="226.95" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,513.88 362.06,462.61 596.41,402.13 760.21,351.45 830.76,330.68" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="513.88" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="462.61" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="402.13" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="351.45" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="330.68" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="746.76" y="298.68" width="72.00" height="21.00" rx="5" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.0" opacity="0.96"/>
+<text x="754.76" y="312.68" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2b6cb0" text-anchor="start" font-weight="bold" opacity="1.0">412,3 ms</text>
+<rect x="655.76" y="129.45" width="163.00" height="21.00" rx="5" fill="#ffffff" stroke="#d64545" stroke-width="1.0" opacity="0.96"/>
+<text x="663.76" y="143.45" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#d64545" text-anchor="start" font-weight="bold" opacity="1.0">≈58,5 dk (ekstrapole)</text>
 <rect x="123.00" y="113.00" width="307.40" height="91.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
 <line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#2b6cb0" stroke-width="2.6" opacity="1.0"/>
 <circle cx="154.00" cy="129.00" r="3.6" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
@@ -132,7 +137,7 @@
 <circle cx="154.00" cy="179.00" r="3.6" fill="#d64545" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
 <text x="179.00" y="183.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Brute force (O(N²) ekstrapolasyon)</text>
 </svg>
-<figcaption>Brute force O(N²) büyürken spatial hash yaklaşık doğrusal kalıyor. 1M nesnede 0,50 s; brute force&#x27;un aynı boyutta ~63 dakika sürmesi bekleniyor.</figcaption></figure><figure><h2>Tepe bellek kullanımı – nesne sayısı</h2>
+<figcaption>Brute force O(N²) büyürken spatial hash yaklaşık doğrusal kalıyor. 1M nesnede 412,3 ms; brute force&#x27;un aynı boyutta ~58,5 dk sürmesi bekleniyor.</figcaption></figure><figure><h2>Tepe bellek kullanımı – nesne sayısı</h2>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <rect x="105.00" y="95.00" width="760.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
@@ -160,18 +165,18 @@
 <text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Tepe bellek (MB)</text>
 <text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Tepe bellek kullanımı – nesne sayısı</text>
 <text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">VmHWM / peak RSS · süreç başına ayrı ölçüm · brute 500k+ ölçülmedi</text>
-<polyline points="127.71,511.63 362.06,508.16 596.41,474.76 760.21,327.22 830.76,142.29" fill="none" stroke="#2f855a" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="511.63" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="508.16" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="474.76" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="760.21" cy="327.22" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="830.76" cy="142.29" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<polyline points="127.71,511.78 362.06,509.96 596.41,489.21" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="511.78" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="509.96" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="489.21" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<rect x="746.76" y="110.29" width="72.00" height="21.00" rx="5" fill="#ffffff" stroke="#2f855a" stroke-width="1.0" opacity="0.96"/>
-<text x="754.76" y="124.29" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2f855a" text-anchor="start" font-weight="bold" opacity="1.0">115,7 MB</text>
+<polyline points="127.71,511.50 362.06,508.20 596.41,474.78 760.21,327.27 830.76,142.12" fill="none" stroke="#2f855a" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="511.50" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="508.20" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="474.78" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="327.27" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="142.12" r="4.2" fill="#2f855a" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,511.67 362.06,509.64 596.41,489.16" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="511.67" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="509.64" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="489.16" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="746.76" y="110.12" width="72.00" height="21.00" rx="5" fill="#ffffff" stroke="#2f855a" stroke-width="1.0" opacity="0.96"/>
+<text x="754.76" y="124.12" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2f855a" text-anchor="start" font-weight="bold" opacity="1.0">115,8 MB</text>
 <rect x="123.00" y="113.00" width="215.10" height="66.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
 <line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#2f855a" stroke-width="2.6" opacity="1.0"/>
 <circle cx="154.00" cy="129.00" r="3.6" fill="#2f855a" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
@@ -180,7 +185,7 @@
 <circle cx="154.00" cy="154.00" r="3.6" fill="#d64545" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
 <text x="179.00" y="158.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Brute force (1k–100k)</text>
 </svg>
-<figcaption>Hash tablosu N ile doğrusal büyüyor; 1M nesnede ~116 MB. Brute force yalnızca şekilleri tuttuğu için çok daha hafif.</figcaption></figure><figure><h2>Hash&#x27;in brute force&#x27;a göre hızlanması</h2>
+<figcaption>Hash tablosu N ile doğrusal büyüyor; 1M nesnede ~115,8 MB. Brute force yalnızca şekilleri tuttuğu için çok daha hafif.</figcaption></figure><figure><h2>Hash&#x27;in brute force&#x27;a göre hızlanması</h2>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <rect x="105.00" y="95.00" width="760.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
@@ -214,18 +219,18 @@
 <text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Hızlanma (×, log ölçek)</text>
 <text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Hash&#x27;in brute force&#x27;a göre hızlanması</text>
 <text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Ölçülen: 1k–100k · O(N²) ekstrapolasyon: 500k–1M</text>
-<polyline points="596.41,177.34 760.21,131.59 830.76,108.11" fill="none" stroke="#b7791f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" stroke-dasharray="7 6"/>
-<circle cx="596.41" cy="177.34" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
-<circle cx="760.21" cy="131.59" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
-<circle cx="830.76" cy="108.11" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
-<polyline points="127.71,431.10 362.06,274.58 596.41,177.34" fill="none" stroke="#b7791f" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="431.10" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="274.58" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="177.34" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<rect x="608.41" y="193.34" width="128.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
-<text x="616.41" y="207.34" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">1.714× (ölçüldü)</text>
-<rect x="753.76" y="76.11" width="65.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
-<text x="761.76" y="90.11" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">≈7.551×</text>
+<polyline points="596.41,174.63 760.21,125.71 830.76,102.53" fill="none" stroke="#b7791f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" stroke-dasharray="7 6"/>
+<circle cx="596.41" cy="174.63" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="760.21" cy="125.71" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="830.76" cy="102.53" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<polyline points="127.71,415.29 362.06,276.63 596.41,174.63" fill="none" stroke="#b7791f" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="415.29" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="276.63" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="174.63" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="608.41" y="190.63" width="128.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
+<text x="616.41" y="204.63" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">1.817× (ölçüldü)</text>
+<rect x="753.76" y="70.53" width="65.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
+<text x="761.76" y="84.53" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">≈8.510×</text>
 <rect x="123.00" y="113.00" width="208.00" height="66.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
 <line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#b7791f" stroke-width="2.6" opacity="1.0"/>
 <circle cx="154.00" cy="129.00" r="3.6" fill="#b7791f" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
@@ -234,7 +239,7 @@
 <circle cx="154.00" cy="154.00" r="3.6" fill="#b7791f" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
 <text x="179.00" y="158.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">O(N²) ekstrapolasyon</text>
 </svg>
-<figcaption>Hızlanma N ile büyüyor: 1k&#x27;da 7,5×, 100k&#x27;da 1.714×, 1M&#x27;de ekstrapolasyonla ~7.551×.</figcaption></figure><figure><h2>Narrow-phase aday çift sayısı</h2>
+<figcaption>Hızlanma N ile büyüyor: 1k&#x27;da 10,5×, 100k&#x27;da 1.817×, 1M&#x27;de ekstrapolasyonla ~8.510×.</figcaption></figure><figure><h2>Narrow-phase aday çift sayısı</h2>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
 <rect width="100%" height="100%" fill="#ffffff"/>
 <rect x="115.00" y="95.00" width="750.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
@@ -424,32 +429,265 @@
 <line x1="105.00" y1="138.15" x2="865.00" y2="138.15" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
 <line x1="105.00" y1="95.00" x2="865.00" y2="95.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
 <text x="93.00" y="99.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">1.000</text>
-<rect x="141.48" y="399.82" width="79.04" height="125.18" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="181.00" y="390.82" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">7,5×</text>
-<text x="181.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Bu proje</text>
-<text x="181.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
-<rect x="293.48" y="427.88" width="79.04" height="97.12" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="333.00" y="418.88" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">4,8×</text>
-<text x="333.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Shendriks</text>
-<text x="333.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
-<rect x="445.48" y="191.09" width="79.04" height="333.91" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="485.00" y="182.09" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">213,6×</text>
-<text x="485.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Bu proje</text>
+<rect x="131.06" y="378.72" width="56.46" height="146.28" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="159.29" y="369.72" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">10,5×</text>
+<text x="159.29" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">C++</text>
+<text x="159.29" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<rect x="239.63" y="275.12" width="56.46" height="249.88" rx="5" fill="#6b46c1" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="267.86" y="266.12" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#6b46c1" text-anchor="middle" font-weight="bold" opacity="1.0">55,4×</text>
+<text x="267.86" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Python</text>
+<text x="267.86" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<rect x="348.20" y="427.88" width="56.46" height="97.12" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="376.43" y="418.88" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">4,8×</text>
+<text x="376.43" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Shendriks C#</text>
+<text x="376.43" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<rect x="456.77" y="193.84" width="56.46" height="331.16" rx="5" fill="#2b6cb0" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="485.00" y="184.84" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#2b6cb0" text-anchor="middle" font-weight="bold" opacity="1.0">204,4×</text>
+<text x="485.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">C++</text>
 <text x="485.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
-<rect x="597.48" y="221.81" width="79.04" height="303.19" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="637.00" y="212.81" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">≈130×</text>
-<text x="637.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Raduacg</text>
-<text x="637.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
-<rect x="749.48" y="271.50" width="79.04" height="253.50" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
-<text x="789.00" y="262.50" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">58,7×</text>
-<text x="789.00" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">CST Solution</text>
-<text x="789.00" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<rect x="565.34" y="137.59" width="56.46" height="387.41" rx="5" fill="#6b46c1" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="593.57" y="128.59" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#6b46c1" text-anchor="middle" font-weight="bold" opacity="1.0">504,5×</text>
+<text x="593.57" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Python</text>
+<text x="593.57" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<rect x="673.91" y="221.81" width="56.46" height="303.19" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="702.14" y="212.81" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">≈130,4×</text>
+<text x="702.14" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">Raduacg</text>
+<text x="702.14" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<rect x="782.49" y="271.50" width="56.46" height="253.50" rx="5" fill="#98a2b3" stroke="none" stroke-width="1.0" opacity="0.9"/>
+<text x="810.71" y="262.50" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13.5" fill="#98a2b3" text-anchor="middle" font-weight="bold" opacity="1.0">58,7×</text>
+<text x="810.71" y="548.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">CST JS</text>
+<text x="810.71" y="565.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
 <text x="485.00" y="591.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0">Kaynak / N</text>
 <text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Hızlanma (×, log ölçek)</text>
 <text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Literatürle hızlanma oranı karşılaştırması</text>
 <text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Farklı dil, donanım ve yoğunluk · yalnızca oran kıyaslanabilir</text>
 </svg>
-<figcaption>Farklı dil, donanım ve yoğunluklar; mutlak süreler değil oranlar kıyaslanabilir. Ayrıntılı tablo README&#x27;de.</figcaption></figure>
+<figcaption>Farklı dil, donanım ve yoğunluklar; mutlak süreler değil oranlar kıyaslanabilir. Ayrıntılı tablo README&#x27;de.</figcaption></figure><figure><h2>C++ ↔ Python: çalışma süresi</h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="105.00" y="95.00" width="760.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
+<line x1="127.71" y1="95.00" x2="127.71" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="127.71" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<line x1="362.06" y1="95.00" x2="362.06" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="362.06" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<line x1="596.41" y1="95.00" x2="596.41" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="596.41" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">100.000</text>
+<line x1="830.76" y1="95.00" x2="830.76" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="830.76" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000.000</text>
+<line x1="105.00" y1="525.00" x2="865.00" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="529.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">0,0001</text>
+<line x1="105.00" y1="510.62" x2="865.00" y2="510.62" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="491.60" x2="865.00" y2="491.60" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="477.22" x2="865.00" y2="477.22" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="481.22" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">0,001</text>
+<line x1="105.00" y1="462.84" x2="865.00" y2="462.84" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="443.83" x2="865.00" y2="443.83" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="429.44" x2="865.00" y2="429.44" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="433.44" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">0,01</text>
+<line x1="105.00" y1="415.06" x2="865.00" y2="415.06" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="396.05" x2="865.00" y2="396.05" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="381.67" x2="865.00" y2="381.67" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="385.67" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">0,1</text>
+<line x1="105.00" y1="367.28" x2="865.00" y2="367.28" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="348.27" x2="865.00" y2="348.27" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="333.89" x2="865.00" y2="333.89" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="337.89" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">1</text>
+<line x1="105.00" y1="319.51" x2="865.00" y2="319.51" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="300.49" x2="865.00" y2="300.49" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="286.11" x2="865.00" y2="286.11" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="290.11" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10</text>
+<line x1="105.00" y1="271.73" x2="865.00" y2="271.73" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="252.72" x2="865.00" y2="252.72" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="238.33" x2="865.00" y2="238.33" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="242.33" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">100</text>
+<line x1="105.00" y1="223.95" x2="865.00" y2="223.95" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="204.94" x2="865.00" y2="204.94" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="190.56" x2="865.00" y2="190.56" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="194.56" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">1.000</text>
+<line x1="105.00" y1="176.17" x2="865.00" y2="176.17" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="157.16" x2="865.00" y2="157.16" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="142.78" x2="865.00" y2="142.78" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="146.78" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10.000</text>
+<line x1="105.00" y1="128.40" x2="865.00" y2="128.40" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="109.38" x2="865.00" y2="109.38" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="95.00" x2="865.00" y2="95.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="99.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">100.000</text>
+<text x="485.00" y="581.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0">Nesne sayısı (N)</text>
+<text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Süre (saniye, log ölçek)</text>
+<text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">C++ ↔ Python: çalışma süresi – nesne sayısı</text>
+<text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Aynı CDW1 sahneleri · g++ -O3 vs CPython 3.14 · kesikli = O(N²) ekstrapolasyon</text>
+<polyline points="596.41,260.06 760.21,193.27 830.76,164.51" fill="none" stroke="#d64545" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" stroke-dasharray="7 6"/>
+<circle cx="596.41" cy="260.06" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="760.21" cy="193.27" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="830.76" cy="164.51" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<polyline points="127.71,466.36 362.06,359.15 596.41,260.06" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="466.36" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="359.15" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="260.06" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="596.41,185.35 760.21,118.56 830.76,89.79" fill="none" stroke="#dd6b20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" stroke-dasharray="7 6"/>
+<circle cx="596.41" cy="185.35" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="760.21" cy="118.56" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="830.76" cy="89.79" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<polyline points="127.71,376.17 362.06,281.07 596.41,185.35" fill="none" stroke="#dd6b20" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="376.17" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="281.07" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="185.35" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,515.12 362.06,469.54 596.41,415.79 760.21,370.73 830.76,352.27" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="515.12" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="469.54" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="415.79" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="370.73" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="352.27" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,459.47 362.06,410.20 596.41,355.89 760.21,316.74 830.76,300.80" fill="none" stroke="#6b46c1" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="459.47" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="410.20" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="355.89" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="316.74" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="300.80" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="760.76" y="270.80" width="58.00" height="21.00" rx="5" fill="#ffffff" stroke="#6b46c1" stroke-width="1.0" opacity="0.96"/>
+<text x="768.76" y="284.80" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#6b46c1" text-anchor="start" font-weight="bold" opacity="1.0">4,93 s</text>
+<rect x="746.76" y="364.27" width="72.00" height="21.00" rx="5" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.0" opacity="0.96"/>
+<text x="754.76" y="378.27" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2b6cb0" text-anchor="start" font-weight="bold" opacity="1.0">412,3 ms</text>
+<rect x="746.76" y="101.79" width="72.00" height="21.00" rx="5" fill="#ffffff" stroke="#dd6b20" stroke-width="1.0" opacity="0.96"/>
+<text x="754.76" y="115.79" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#dd6b20" text-anchor="start" font-weight="bold" opacity="1.0">≈35,7 sa</text>
+<rect x="123.00" y="113.00" width="200.90" height="116.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
+<line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#2b6cb0" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="129.00" r="3.6" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="133.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">C++ spatial hash</text>
+<line x1="137.00" y1="154.00" x2="171.00" y2="154.00" stroke="#6b46c1" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="154.00" r="3.6" fill="#6b46c1" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="158.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Python spatial hash</text>
+<line x1="137.00" y1="179.00" x2="171.00" y2="179.00" stroke="#d64545" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="179.00" r="3.6" fill="#d64545" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="183.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">C++ brute force</text>
+<line x1="137.00" y1="204.00" x2="171.00" y2="204.00" stroke="#dd6b20" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="204.00" r="3.6" fill="#dd6b20" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="208.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Python brute force</text>
+</svg>
+<figcaption>Aynı sahne, aynı algoritma, aynı aday sayısı. İki dilde de hash yaklaşık doğrusal, brute force O(N²); dil farkı eğrileri dikey olarak kaydırıyor.</figcaption></figure><figure><h2>C++ ↔ Python: bellek</h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="105.00" y="95.00" width="760.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
+<line x1="127.71" y1="95.00" x2="127.71" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="127.71" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<line x1="362.06" y1="95.00" x2="362.06" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="362.06" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<line x1="596.41" y1="95.00" x2="596.41" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="596.41" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">100.000</text>
+<line x1="830.76" y1="95.00" x2="830.76" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="830.76" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000.000</text>
+<line x1="105.00" y1="525.00" x2="865.00" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="529.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">0</text>
+<line x1="105.00" y1="429.44" x2="865.00" y2="429.44" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="433.44" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">100</text>
+<line x1="105.00" y1="333.89" x2="865.00" y2="333.89" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="337.89" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">200</text>
+<line x1="105.00" y1="238.33" x2="865.00" y2="238.33" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="242.33" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">300</text>
+<line x1="105.00" y1="142.78" x2="865.00" y2="142.78" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="146.78" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">400</text>
+<text x="485.00" y="581.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0">Nesne sayısı (N)</text>
+<text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Bellek (MB)</text>
+<text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">C++ ↔ Python: spatial hash bellek kullanımı</text>
+<text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Tepe RSS = VmHWM (süreç başına) · Python yığını = tracemalloc tepe (ayrı tur)</text>
+<polyline points="127.71,521.10 362.06,520.15 596.41,510.49 760.21,467.88 830.76,414.39" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="521.10" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="520.15" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="510.49" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="467.88" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="414.39" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,508.20 362.06,505.18 596.41,474.81 760.21,332.39 830.76,155.45" fill="none" stroke="#6b46c1" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="508.20" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="505.18" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="474.81" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="332.39" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="155.45" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,524.73 362.06,522.14 596.41,496.42 760.21,376.66 830.76,228.30" fill="none" stroke="#6b46c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" stroke-dasharray="4 4"/>
+<circle cx="127.71" cy="524.73" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="362.06" cy="522.14" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="596.41" cy="496.42" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="760.21" cy="376.66" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="830.76" cy="228.30" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<rect x="669.76" y="125.45" width="149.00" height="21.00" rx="5" fill="#ffffff" stroke="#6b46c1" stroke-width="1.0" opacity="0.96"/>
+<text x="677.76" y="139.45" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#6b46c1" text-anchor="start" font-weight="bold" opacity="1.0">386,7 MB (3,3× C++)</text>
+<rect x="746.76" y="426.39" width="72.00" height="21.00" rx="5" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.0" opacity="0.96"/>
+<text x="754.76" y="440.39" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2b6cb0" text-anchor="start" font-weight="bold" opacity="1.0">115,8 MB</text>
+<rect x="123.00" y="113.00" width="257.70" height="91.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
+<line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#2b6cb0" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="129.00" r="3.6" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="133.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">C++ tepe RSS</text>
+<line x1="137.00" y1="154.00" x2="171.00" y2="154.00" stroke="#6b46c1" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="154.00" r="3.6" fill="#6b46c1" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="158.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Python tepe RSS</text>
+<line x1="137.00" y1="179.00" x2="171.00" y2="179.00" stroke="#6b46c1" stroke-width="2.6" opacity="1.0" stroke-dasharray="4 4"/>
+<circle cx="154.00" cy="179.00" r="3.6" fill="#6b46c1" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="183.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Python yığını (tracemalloc)</text>
+</svg>
+<figcaption>Python&#x27;da her şekil ayrı bir yığın nesnesi, her sayı bir int/float nesnesi; C++&#x27;ta bitişik vector + unique_ptr. 1M nesnede fark ~3,3×.</figcaption></figure><figure><h2>Dil farkının N ile değişimi</h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="105.00" y="95.00" width="760.00" height="430.00" rx="0" fill="#fcfcfd" stroke="#cfd4dc" stroke-width="1.0" opacity="1.0"/>
+<line x1="127.71" y1="95.00" x2="127.71" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="127.71" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000</text>
+<line x1="362.06" y1="95.00" x2="362.06" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="362.06" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">10.000</text>
+<line x1="596.41" y1="95.00" x2="596.41" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="596.41" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">100.000</text>
+<line x1="830.76" y1="95.00" x2="830.76" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="830.76" y="547.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="middle" font-weight="normal" opacity="1.0">1.000.000</text>
+<line x1="105.00" y1="525.00" x2="865.00" y2="525.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="529.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">1</text>
+<line x1="105.00" y1="481.85" x2="865.00" y2="481.85" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="424.81" x2="865.00" y2="424.81" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="381.67" x2="865.00" y2="381.67" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="385.67" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">10</text>
+<line x1="105.00" y1="338.52" x2="865.00" y2="338.52" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="281.48" x2="865.00" y2="281.48" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="238.33" x2="865.00" y2="238.33" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="242.33" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">100</text>
+<line x1="105.00" y1="195.19" x2="865.00" y2="195.19" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="138.15" x2="865.00" y2="138.15" stroke="#f4f6f8" stroke-width="1.0" opacity="1.0"/>
+<line x1="105.00" y1="95.00" x2="865.00" y2="95.00" stroke="#e4e7ec" stroke-width="1.0" opacity="1.0"/>
+<text x="93.00" y="99.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="end" font-weight="normal" opacity="1.0">1.000</text>
+<text x="485.00" y="581.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0">Nesne sayısı (N)</text>
+<text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Python / C++ süre oranı (×, log)</text>
+<text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Dil farkı: C++&#x27;ın Python&#x27;a göre hızlanması</text>
+<text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Yalnızca ölçülen noktalar · oran = Python süresi / C++ süresi</text>
+<polyline points="127.71,358.05 362.06,346.98 596.41,345.33 760.21,363.01 830.76,370.58" fill="none" stroke="#6b46c1" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="358.05" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="346.98" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="345.33" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="363.01" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="370.58" r="4.2" fill="#6b46c1" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,254.45 362.06,290.74 596.41,300.85" fill="none" stroke="#dd6b20" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="254.45" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="290.74" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="300.85" r="4.2" fill="#dd6b20" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="102.21" y="372.05" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#6b46c1" stroke-width="1.0" opacity="0.96"/>
+<text x="110.21" y="386.05" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#6b46c1" text-anchor="start" font-weight="bold" opacity="1.0">14,6×</text>
+<rect x="336.56" y="360.98" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#6b46c1" stroke-width="1.0" opacity="0.96"/>
+<text x="344.56" y="374.98" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#6b46c1" text-anchor="start" font-weight="bold" opacity="1.0">17,5×</text>
+<rect x="570.91" y="359.33" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#6b46c1" stroke-width="1.0" opacity="0.96"/>
+<text x="578.91" y="373.33" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#6b46c1" text-anchor="start" font-weight="bold" opacity="1.0">17,9×</text>
+<rect x="734.71" y="377.01" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#6b46c1" stroke-width="1.0" opacity="0.96"/>
+<text x="742.71" y="391.01" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#6b46c1" text-anchor="start" font-weight="bold" opacity="1.0">13,5×</text>
+<rect x="805.26" y="384.58" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#6b46c1" stroke-width="1.0" opacity="0.96"/>
+<text x="813.26" y="398.58" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#6b46c1" text-anchor="start" font-weight="bold" opacity="1.0">11,9×</text>
+<rect x="102.21" y="224.45" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#dd6b20" stroke-width="1.0" opacity="0.96"/>
+<text x="110.21" y="238.45" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#dd6b20" text-anchor="start" font-weight="bold" opacity="1.0">77,2×</text>
+<rect x="336.56" y="260.74" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#dd6b20" stroke-width="1.0" opacity="0.96"/>
+<text x="344.56" y="274.74" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#dd6b20" text-anchor="start" font-weight="bold" opacity="1.0">43,1×</text>
+<rect x="570.91" y="270.85" width="51.00" height="21.00" rx="5" fill="#ffffff" stroke="#dd6b20" stroke-width="1.0" opacity="0.96"/>
+<text x="578.91" y="284.85" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#dd6b20" text-anchor="start" font-weight="bold" opacity="1.0">36,6×</text>
+<rect x="123.00" y="425.00" width="186.70" height="66.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
+<line x1="137.00" y1="441.00" x2="171.00" y2="441.00" stroke="#6b46c1" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="441.00" r="3.6" fill="#6b46c1" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="445.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Spatial hash modu</text>
+<line x1="137.00" y1="466.00" x2="171.00" y2="466.00" stroke="#dd6b20" stroke-width="2.6" opacity="1.0"/>
+<circle cx="154.00" cy="466.00" r="3.6" fill="#dd6b20" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
+<text x="179.00" y="470.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#1f2933" text-anchor="start" font-weight="normal" opacity="1.0">Brute force modu</text>
+</svg>
+<figcaption>Brute force&#x27;ta oran en yüksek (sıkı döngü + sanal çağrı) ve N ile azalıyor. Hash modunda oran daha düşük; büyük N&#x27;de C++ da önbellek kaçırmalarıyla yavaşladığı için daralıyor.</figcaption></figure>
   <div class="note">
     <strong>Yorumlarken dikkat:</strong> Mutlak süreler dil, donanım, sahne
     yoğunluğu ve nesne boyutlarından etkilenir. Grafiklerdeki asıl bulgu

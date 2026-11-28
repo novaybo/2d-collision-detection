@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the C++ benchmark results as SVG/PNG figures and an HTML dashboard.
+"""Render the C++ and Python benchmark results as SVG/PNG figures and an HTML dashboard.
 
 Only the Python standard library is used. PNG conversion is optional and
 requires `rsvg-convert`; the overview montage requires ImageMagick.
@@ -63,6 +63,8 @@ def seconds_tick(value: float) -> str:
 
 
 def duration_label(seconds: float) -> str:
+    if seconds >= 7200:
+        return f"{tr_dec(seconds / 3600, 1)} sa"
     if seconds >= 120:
         return f"{tr_dec(seconds / 60, 1)} dk"
     if seconds >= 1:
@@ -342,8 +344,11 @@ def draw_bar_chart(svg: Svg, box, categories, values, colors, value_labels,
 # data
 # --------------------------------------------------------------------------
 
-def load_main():
-    rows = list(csv.DictReader((MEAS / "cpp_results.csv").open(encoding="utf-8")))
+def load_main(filename: str = "cpp_results.csv"):
+    path = MEAS / filename
+    if not path.exists():
+        return None
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
     data = {"brute": {}, "hash": {}}
     for row in rows:
         n = int(row["n"])
@@ -356,6 +361,11 @@ def load_main():
             "candidates": int(row["candidate_tests"]),
             "rss_kb": int(row["peak_rss_kb"]),
             "cell": float(row["cell_size"]),
+            "first": float(row["first_sec"]) if row.get("first_sec") else None,
+            "load": float(row["load_sec"]) if row.get("load_sec") else None,
+            "import": float(row["import_sec"]) if row.get("import_sec") else None,
+            "heap_kb": int(row["heap_peak_kb"]) if row.get("heap_peak_kb") else None,
+            "heap_shapes_kb": int(row["heap_shapes_kb"]) if row.get("heap_shapes_kb") else None,
         }
     return data
 
@@ -412,9 +422,9 @@ def fig_time_vs_n(data, out: Path) -> None:
 
     hash_last = hashed[-1][1]
     callout(svg, xs.map(1_000_000) - 12, ys.map(hash_last["time"]) - 18,
-            "0,50 s", C_HASH, "end")
+            duration_label(hash_last["time"]), C_HASH, "end")
     callout(svg, xs.map(1_000_000) - 12, ys.map(extrapolated[-1][1]) + 24,
-            "≈63 dk (ekstrapole)", C_BRUTE, "end")
+            f"≈{duration_label(extrapolated[-1][1])} (ekstrapole)", C_BRUTE, "end")
 
     draw_legend(svg, [
         ("Spatial hash (ölçülen)", C_HASH, None),
@@ -493,9 +503,9 @@ def fig_speedup_vs_n(data, out: Path) -> None:
                 xs, ys, C_EXTRA, 3.0)
 
     callout(svg, xs.map(100_000) + 12, ys.map(measured[-1][1]) + 30,
-            "1.714× (ölçüldü)", C_EXTRA, "start")
+            f"{speedup_label(measured[-1][1])} (ölçüldü)", C_EXTRA, "start")
     callout(svg, xs.map(1_000_000) - 12, ys.map(extrapolated[-1][1]) - 18,
-            "≈7.551×", C_EXTRA, "end")
+            f"≈{speedup_label(extrapolated[-1][1])}", C_EXTRA, "end")
 
     draw_legend(svg, [
         ("Ölçülen hızlanma", C_EXTRA, None),
@@ -604,17 +614,25 @@ def fig_cell_memory(cell_data, out: Path) -> None:
     svg.save(out)
 
 
-def fig_literature(out: Path) -> None:
-    categories = [
-        "Bu proje\n1.000",
-        "Shendriks\n1.000",
-        "Bu proje\n10.000",
-        "Raduacg\n10.000",
-        "CST Solution\n10.000",
-    ]
-    values = [7.47, 4.76, 213.6, 130.4, 58.7]
-    labels = ["7,5×", "4,8×", "213,6×", "≈130×", "58,7×"]
-    colors = [C_HASH, C_GRAY, C_HASH, C_GRAY, C_GRAY]
+def fig_literature(out: Path, data=None, py=None) -> None:
+    def own(d, n):
+        return d["brute"][n]["time"] / d["hash"][n]["time"]
+
+    categories, values, colors = [], [], []
+    rows = [("C++\n1.000", own(data, 1_000), C_HASH)]
+    if py:
+        rows.append(("Python\n1.000", own(py, 1_000), C_PY_HASH))
+    rows.append(("Shendriks C#\n1.000", 4.76, C_GRAY))
+    rows.append(("C++\n10.000", own(data, 10_000), C_HASH))
+    if py:
+        rows.append(("Python\n10.000", own(py, 10_000), C_PY_HASH))
+    rows += [("Raduacg\n10.000", 130.4, C_GRAY), ("CST JS\n10.000", 58.7, C_GRAY)]
+    for label, value, color in rows:
+        categories.append(label)
+        values.append(value)
+        colors.append(color)
+    labels = [("≈" if c.startswith("Raduacg") else "") + speedup_label(v)
+              for c, v in zip(categories, values)]
 
     svg = Svg(W, H)
     box = (105, 95, 760, 430)
@@ -627,11 +645,154 @@ def fig_literature(out: Path) -> None:
     svg.save(out)
 
 
+
+# --------------------------------------------------------------------------
+# C++ ↔ Python figures
+# --------------------------------------------------------------------------
+
+C_CPP_HASH = C_HASH
+C_CPP_BRUTE = C_BRUTE
+C_PY_HASH = "#6b46c1"
+C_PY_BRUTE = "#dd6b20"
+NS = [1_000, 10_000, 100_000, 500_000, 1_000_000]
+
+
+def brute_with_extrapolation(series):
+    """Ölçülen brute noktaları + son ölçülen noktadan O(N²) ekstrapolasyon."""
+    measured = sorted(series.items())
+    anchor_n, anchor = measured[-1]
+    extra = [(anchor_n, anchor["time"])] + [
+        (n, anchor["time"] * (n / anchor_n) ** 2) for n in NS if n > anchor_n
+    ]
+    return measured, extra
+
+
+def brute_time(series, n):
+    if n in series:
+        return series[n]["time"]
+    anchor_n = max(series)
+    return series[anchor_n]["time"] * (n / anchor_n) ** 2
+
+
+def fig_lang_time(cpp, py, out: Path) -> None:
+    svg = Svg(W, H)
+    box = (105, 95, 760, 430)
+    xs = LogScale(800, 1.4e6, box[0], box[0] + box[2])
+    ys = LogScale(1e-4, 1e5, box[1] + box[3], box[1])
+    draw_frame(
+        svg, box, xs, ys,
+        log_ticks(800, 1.4e6, include_minor=False),
+        log_ticks(1e-4, 1e5, include_minor=True),
+        "Nesne sayısı (N)", "Süre (saniye, log ölçek)",
+        "C++ ↔ Python: çalışma süresi – nesne sayısı",
+        "Aynı CDW1 sahneleri · g++ -O3 vs CPython 3.14 · kesikli = O(N²) ekstrapolasyon",
+        yfmt=seconds_tick,
+    )
+    for series, color in ((cpp["brute"], C_CPP_BRUTE), (py["brute"], C_PY_BRUTE)):
+        measured, extra = brute_with_extrapolation(series)
+        draw_series(svg, [n for n, _ in extra], [t for _, t in extra],
+                    xs, ys, color, 2.2, "7 6", opacity=0.75)
+        draw_series(svg, [n for n, _ in measured], [d["time"] for _, d in measured],
+                    xs, ys, color, 3.0)
+    for series, color in ((cpp["hash"], C_CPP_HASH), (py["hash"], C_PY_HASH)):
+        pts = sorted(series.items())
+        draw_series(svg, [n for n, _ in pts], [d["time"] for _, d in pts], xs, ys, color, 3.0)
+
+    top_n = NS[-1]
+    callout(svg, xs.map(top_n) - 12, ys.map(py["hash"][top_n]["time"]) - 16,
+            duration_label(py["hash"][top_n]["time"]), C_PY_HASH, "end")
+    callout(svg, xs.map(top_n) - 12, ys.map(cpp["hash"][top_n]["time"]) + 26,
+            duration_label(cpp["hash"][top_n]["time"]), C_CPP_HASH, "end")
+    callout(svg, xs.map(top_n) - 12, ys.map(brute_time(py["brute"], top_n)) + 26,
+            "≈" + duration_label(brute_time(py["brute"], top_n)), C_PY_BRUTE, "end")
+
+    draw_legend(svg, [
+        ("C++ spatial hash", C_CPP_HASH, None),
+        ("Python spatial hash", C_PY_HASH, None),
+        ("C++ brute force", C_CPP_BRUTE, None),
+        ("Python brute force", C_PY_BRUTE, None),
+    ], box[0] + 18, box[1] + 18)
+    svg.save(out)
+
+
+def fig_lang_memory(cpp, py, out: Path) -> None:
+    hc = sorted(cpp["hash"].items())
+    hp = sorted(py["hash"].items())
+    top = max(d["rss_kb"] for _, d in hp) / 1024
+    ymax = math.ceil(top / 50) * 50 + 50
+
+    svg = Svg(W, H)
+    box = (105, 95, 760, 430)
+    xs = LogScale(800, 1.4e6, box[0], box[0] + box[2])
+    ys = LinearScale(0, ymax, box[1] + box[3], box[1])
+    draw_frame(
+        svg, box, xs, ys,
+        log_ticks(800, 1.4e6, include_minor=False),
+        linear_ticks(0, ymax, 6),
+        "Nesne sayısı (N)", "Bellek (MB)",
+        "C++ ↔ Python: spatial hash bellek kullanımı",
+        "Tepe RSS = VmHWM (süreç başına) · Python yığını = tracemalloc tepe (ayrı tur)",
+        yfmt=lambda value: tr_dec(value, 0),
+    )
+    draw_series(svg, [n for n, _ in hc], [d["rss_kb"] / 1024 for _, d in hc], xs, ys, C_CPP_HASH, 3.0)
+    draw_series(svg, [n for n, _ in hp], [d["rss_kb"] / 1024 for _, d in hp], xs, ys, C_PY_HASH, 3.0)
+    heap = [(n, d["heap_kb"]) for n, d in hp if d["heap_kb"]]
+    if heap:
+        draw_series(svg, [n for n, _ in heap], [k / 1024 for _, k in heap],
+                    xs, ys, C_PY_HASH, 2.2, "4 4", opacity=0.8)
+
+    top_n = NS[-1]
+    ratio = py["hash"][top_n]["rss_kb"] / cpp["hash"][top_n]["rss_kb"]
+    callout(svg, xs.map(top_n) - 12, ys.map(py["hash"][top_n]["rss_kb"] / 1024) - 16,
+            f"{mb_label(py['hash'][top_n]['rss_kb'])} ({tr_dec(ratio, 1)}× C++)", C_PY_HASH, "end")
+    callout(svg, xs.map(top_n) - 12, ys.map(cpp["hash"][top_n]["rss_kb"] / 1024) + 26,
+            mb_label(cpp["hash"][top_n]["rss_kb"]), C_CPP_HASH, "end")
+
+    draw_legend(svg, [
+        ("C++ tepe RSS", C_CPP_HASH, None),
+        ("Python tepe RSS", C_PY_HASH, None),
+        ("Python yığını (tracemalloc)", C_PY_HASH, "4 4"),
+    ], box[0] + 18, box[1] + 18)
+    svg.save(out)
+
+
+def fig_lang_ratio(cpp, py, out: Path) -> None:
+    hash_ratio = [(n, py["hash"][n]["time"] / cpp["hash"][n]["time"])
+                  for n in NS if n in py["hash"] and n in cpp["hash"]]
+    brute_ratio = [(n, py["brute"][n]["time"] / cpp["brute"][n]["time"])
+                   for n in NS if n in py["brute"] and n in cpp["brute"]]
+
+    svg = Svg(W, H)
+    box = (105, 95, 760, 430)
+    xs = LogScale(800, 1.4e6, box[0], box[0] + box[2])
+    ys = LogScale(1, 1000, box[1] + box[3], box[1])
+    draw_frame(
+        svg, box, xs, ys,
+        log_ticks(800, 1.4e6, include_minor=False),
+        log_ticks(1, 1000, include_minor=True),
+        "Nesne sayısı (N)", "Python / C++ süre oranı (×, log)",
+        "Dil farkı: C++'ın Python'a göre hızlanması",
+        "Yalnızca ölçülen noktalar · oran = Python süresi / C++ süresi",
+        yfmt=tr_int,
+    )
+    draw_series(svg, [n for n, _ in hash_ratio], [v for _, v in hash_ratio], xs, ys, C_PY_HASH, 3.0)
+    draw_series(svg, [n for n, _ in brute_ratio], [v for _, v in brute_ratio], xs, ys, C_PY_BRUTE, 3.0)
+    for n, v in hash_ratio:
+        callout(svg, xs.map(n), ys.map(v) + 28, speedup_label(v), C_PY_HASH, "middle")
+    for n, v in brute_ratio:
+        callout(svg, xs.map(n), ys.map(v) - 16, speedup_label(v), C_PY_BRUTE, "middle")
+
+    draw_legend(svg, [
+        ("Spatial hash modu", C_PY_HASH, None),
+        ("Brute force modu", C_PY_BRUTE, None),
+    ], box[0] + 18, box[1] + 330)
+    svg.save(out)
+
 # --------------------------------------------------------------------------
 # dashboard
 # --------------------------------------------------------------------------
 
-def build_dashboard(figures: list[tuple[str, str, str]], data, out: Path) -> None:
+def build_dashboard(figures: list[tuple[str, str, str]], data, out: Path, py=None) -> None:
     hashed = sorted(data["hash"].items())
     brute = dict(data["brute"])
     last_n, last = hashed[-1]
@@ -643,6 +804,13 @@ def build_dashboard(figures: list[tuple[str, str, str]], data, out: Path) -> Non
         ("1M · aday azaltma", "243.119×"),
         ("1M · tepe bellek", mb_label(last["rss_kb"])),
     ]
+    if py and last_n in py["hash"]:
+        cards += [
+            ("1M · Python hash", duration_label(py["hash"][last_n]["time"])),
+            ("1M · Python / C++ (hash)",
+             speedup_label(py["hash"][last_n]["time"] / last["time"])),
+            ("1M · Python tepe bellek", mb_label(py["hash"][last_n]["rss_kb"])),
+        ]
     card_html = "\n".join(
         f'<div class="card"><div class="label">{html.escape(label)}</div>'
         f'<div class="big">{html.escape(value)}</div></div>'
@@ -703,11 +871,13 @@ def build_dashboard(figures: list[tuple[str, str, str]], data, out: Path) -> Non
 <div class="wrap">
   <h1>2B Çarpışma Tespiti Motoru — Deney Görselleri</h1>
   <p class="lead">
-    C++ implementasyonunun ölçümleri. Tüm grafikler
-    <code>measurements/cpp_results.csv</code> ve
+    C++ ve Python implementasyonlarının ölçümleri. Tüm grafikler
+    <code>measurements/cpp_results.csv</code>,
+    <code>measurements/python_results.csv</code> ve
     <code>measurements/cell_sweep.csv</code> dosyalarından üretilir.
     Ortam: Intel i5-12450H, 7,5 GiB RAM, Omarchy / Linux 7.2.14,
-    g++ 16.2.1 (<code>-O3 -march=native</code>), 5 tekrar ortalaması.
+    g++ 16.2.1 (<code>-O3 -march=native</code>) ve CPython 3.14.10;
+    iki dil aynı CDW1 sahnelerini işler.
   </p>
   <div class="cards">{card_html}</div>
   {"".join(figure_html)}
@@ -760,18 +930,26 @@ def montage(paths: list[Path], out: Path) -> None:
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     data = load_main()
+    py = load_main("python_results.csv")
     cell_data = load_cell_sweep()
 
+    hn = max(data["hash"])
+    bn = max(data["brute"])
+    h_last = data["hash"][hn]
+    brute_1m = data["brute"][bn]["time"] * (hn / bn) ** 2
+    sp = {n: data["brute"][n]["time"] / data["hash"][n]["time"] for n in data["brute"]}
     figures = [
         ("fig1_time_vs_n.svg", "Çalışma süresi – nesne sayısı",
          "Brute force O(N²) büyürken spatial hash yaklaşık doğrusal kalıyor. "
-         "1M nesnede 0,50 s; brute force'un aynı boyutta ~63 dakika sürmesi bekleniyor."),
+         f"1M nesnede {duration_label(h_last['time'])}; brute force'un aynı boyutta "
+         f"~{duration_label(brute_1m)} sürmesi bekleniyor."),
         ("fig2_memory_vs_n.svg", "Tepe bellek kullanımı – nesne sayısı",
-         "Hash tablosu N ile doğrusal büyüyor; 1M nesnede ~116 MB. "
+         f"Hash tablosu N ile doğrusal büyüyor; 1M nesnede ~{mb_label(h_last['rss_kb'])}. "
          "Brute force yalnızca şekilleri tuttuğu için çok daha hafif."),
         ("fig3_speedup_vs_n.svg", "Hash'in brute force'a göre hızlanması",
-         "Hızlanma N ile büyüyor: 1k'da 7,5×, 100k'da 1.714×, "
-         "1M'de ekstrapolasyonla ~7.551×."),
+         f"Hızlanma N ile büyüyor: 1k'da {speedup_label(sp[1_000])}, "
+         f"{tr_int(bn // 1000)}k'da {speedup_label(sp[bn])}, "
+         f"1M'de ekstrapolasyonla ~{speedup_label(brute_1m / h_last['time'])}."),
         ("fig4_candidates_vs_n.svg", "Narrow-phase aday çift sayısı",
          "1M nesnede brute force 500 milyar çift denerken spatial hash "
          "~2,06 milyon aday üretiyor (243.119× az)."),
@@ -786,6 +964,20 @@ def main() -> None:
          "kıyaslanabilir. Ayrıntılı tablo README'de."),
     ]
 
+    if py:
+        figures += [
+            ("fig8_lang_time.svg", "C++ ↔ Python: çalışma süresi",
+             "Aynı sahne, aynı algoritma, aynı aday sayısı. İki dilde de hash "
+             "yaklaşık doğrusal, brute force O(N²); dil farkı eğrileri dikey olarak kaydırıyor."),
+            ("fig9_lang_memory.svg", "C++ ↔ Python: bellek",
+             "Python'da her şekil ayrı bir yığın nesnesi, her sayı bir int/float nesnesi; "
+             "C++'ta bitişik vector + unique_ptr. 1M nesnede fark "
+             f"~{tr_dec(py['hash'][hn]['rss_kb'] / h_last['rss_kb'], 1)}×."),
+            ("fig10_lang_ratio.svg", "Dil farkının N ile değişimi",
+             "Brute force'ta oran en yüksek (sıkı döngü + sanal çağrı) ve N ile azalıyor. Hash modunda "
+             "oran daha düşük; büyük N'de C++ da önbellek kaçırmalarıyla yavaşladığı için daralıyor."),
+        ]
+
     generated = []
     for filename, _, _ in figures:
         path = FIG / filename
@@ -797,9 +989,13 @@ def main() -> None:
     fig_candidates_vs_n(data, FIG / "fig4_candidates_vs_n.svg")
     fig_cell_time(cell_data, FIG / "fig5_cell_time.svg")
     fig_cell_memory(cell_data, FIG / "fig6_cell_memory.svg")
-    fig_literature(FIG / "fig7_literature.svg")
+    fig_literature(FIG / "fig7_literature.svg", data, py)
+    if py:
+        fig_lang_time(data, py, FIG / "fig8_lang_time.svg")
+        fig_lang_memory(data, py, FIG / "fig9_lang_memory.svg")
+        fig_lang_ratio(data, py, FIG / "fig10_lang_ratio.svg")
 
-    build_dashboard(figures, data, FIG / "dashboard.html")
+    build_dashboard(figures, data, FIG / "dashboard.html", py)
 
     pngs = []
     for path in generated:

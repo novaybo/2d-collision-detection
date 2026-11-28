@@ -32,18 +32,18 @@
 <text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Hızlanma (×, log ölçek)</text>
 <text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Hash&#x27;in brute force&#x27;a göre hızlanması</text>
 <text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">Ölçülen: 1k–100k · O(N²) ekstrapolasyon: 500k–1M</text>
-<polyline points="596.41,177.34 760.21,131.59 830.76,108.11" fill="none" stroke="#b7791f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" stroke-dasharray="7 6"/>
-<circle cx="596.41" cy="177.34" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
-<circle cx="760.21" cy="131.59" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
-<circle cx="830.76" cy="108.11" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
-<polyline points="127.71,431.10 362.06,274.58 596.41,177.34" fill="none" stroke="#b7791f" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="431.10" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="274.58" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="177.34" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<rect x="608.41" y="193.34" width="128.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
-<text x="616.41" y="207.34" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">1.714× (ölçüldü)</text>
-<rect x="753.76" y="76.11" width="65.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
-<text x="761.76" y="90.11" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">≈7.551×</text>
+<polyline points="596.41,174.63 760.21,125.71 830.76,102.53" fill="none" stroke="#b7791f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" stroke-dasharray="7 6"/>
+<circle cx="596.41" cy="174.63" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="760.21" cy="125.71" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<circle cx="830.76" cy="102.53" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+<polyline points="127.71,415.29 362.06,276.63 596.41,174.63" fill="none" stroke="#b7791f" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="415.29" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="276.63" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="174.63" r="4.2" fill="#b7791f" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="608.41" y="190.63" width="128.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
+<text x="616.41" y="204.63" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">1.817× (ölçüldü)</text>
+<rect x="753.76" y="70.53" width="65.00" height="21.00" rx="5" fill="#ffffff" stroke="#b7791f" stroke-width="1.0" opacity="0.96"/>
+<text x="761.76" y="84.53" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#b7791f" text-anchor="start" font-weight="bold" opacity="1.0">≈8.510×</text>
 <rect x="123.00" y="113.00" width="208.00" height="66.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
 <line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#b7791f" stroke-width="2.6" opacity="1.0"/>
 <circle cx="154.00" cy="129.00" r="3.6" fill="#b7791f" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>

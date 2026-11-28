@@ -48,24 +48,24 @@
 <text x="35.00" y="310.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="normal" opacity="1.0" transform="rotate(-90 35.00 310.00)">Süre (saniye, log ölçek)</text>
 <text x="105.00" y="36.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="21" fill="#1f2933" text-anchor="start" font-weight="bold" opacity="1.0">Çalışma süresi – nesne sayısı</text>
 <text x="105.00" y="58.00" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="13" fill="#667085" text-anchor="start" font-weight="normal" opacity="1.0">C++ · i5-12450H · 5 tekrar ortalaması · cellSize=16 · dünya=10√N</text>
-<polyline points="596.41,225.32 760.21,150.18 830.76,117.82" fill="none" stroke="#d64545" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" stroke-dasharray="7 6"/>
-<circle cx="596.41" cy="225.32" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
-<circle cx="760.21" cy="150.18" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
-<circle cx="830.76" cy="117.82" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
-<polyline points="127.71,460.84 362.06,337.30 596.41,225.32" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="460.84" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="337.30" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="225.32" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<polyline points="127.71,507.79 362.06,462.51 596.41,399.15 760.21,346.89 830.76,326.26" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="127.71" cy="507.79" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="362.06" cy="462.51" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="596.41" cy="399.15" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="760.21" cy="346.89" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<circle cx="830.76" cy="326.26" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
-<rect x="760.76" y="294.26" width="58.00" height="21.00" rx="5" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.0" opacity="0.96"/>
-<text x="768.76" y="308.26" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2b6cb0" text-anchor="start" font-weight="bold" opacity="1.0">0,50 s</text>
-<rect x="669.76" y="127.82" width="149.00" height="21.00" rx="5" fill="#ffffff" stroke="#d64545" stroke-width="1.0" opacity="0.96"/>
-<text x="677.76" y="141.82" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#d64545" text-anchor="start" font-weight="bold" opacity="1.0">≈63 dk (ekstrapole)</text>
+<polyline points="596.41,226.95 760.21,151.81 830.76,119.45" fill="none" stroke="#d64545" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" stroke-dasharray="7 6"/>
+<circle cx="596.41" cy="226.95" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="760.21" cy="151.81" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<circle cx="830.76" cy="119.45" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+<polyline points="127.71,459.03 362.06,338.42 596.41,226.95" fill="none" stroke="#d64545" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="459.03" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="338.42" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="226.95" r="4.2" fill="#d64545" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<polyline points="127.71,513.88 362.06,462.61 596.41,402.13 760.21,351.45 830.76,330.68" fill="none" stroke="#2b6cb0" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+<circle cx="127.71" cy="513.88" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="362.06" cy="462.61" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="596.41" cy="402.13" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="760.21" cy="351.45" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<circle cx="830.76" cy="330.68" r="4.2" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.4" opacity="1.0"/>
+<rect x="746.76" y="298.68" width="72.00" height="21.00" rx="5" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.0" opacity="0.96"/>
+<text x="754.76" y="312.68" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#2b6cb0" text-anchor="start" font-weight="bold" opacity="1.0">412,3 ms</text>
+<rect x="655.76" y="129.45" width="163.00" height="21.00" rx="5" fill="#ffffff" stroke="#d64545" stroke-width="1.0" opacity="0.96"/>
+<text x="663.76" y="143.45" font-family="'DejaVu Sans', 'Segoe UI', sans-serif" font-size="12.5" fill="#d64545" text-anchor="start" font-weight="bold" opacity="1.0">≈58,5 dk (ekstrapole)</text>
 <rect x="123.00" y="113.00" width="307.40" height="91.00" rx="8" fill="#ffffff" stroke="#cfd4dc" stroke-width="1.0" opacity="0.96"/>
 <line x1="137.00" y1="129.00" x2="171.00" y2="129.00" stroke="#2b6cb0" stroke-width="2.6" opacity="1.0"/>
 <circle cx="154.00" cy="129.00" r="3.6" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.2" opacity="1.0"/>
