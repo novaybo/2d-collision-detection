@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>2B Çarpışma Tespiti Motoru — C++ ve Python Karşılaştırması</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: 'DejaVu Serif', 'Liberation Serif', Georgia, serif; font-size: 10.5pt;
+       line-height: 1.5; color: #1f2933; max-width: 180mm; margin: 0 auto; }
+h1 { font-size: 20pt; margin: 0 0 6pt; line-height: 1.25; }
+h2 { font-size: 15pt; margin: 22pt 0 8pt; padding-bottom: 3pt; border-bottom: 1.5px solid #cfd4dc;
+     break-after: avoid; }
+h2.chapter { break-before: page; }
+h3 { font-size: 12pt; margin: 14pt 0 6pt; break-after: avoid; }
+p, li { text-align: justify; }
+code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.8pt; background: #f1f3f6;
+       padding: 0 2px; border-radius: 2px; }
+pre { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 4px; padding: 7pt 9pt;
+      font-size: 8.3pt; line-height: 1.35; overflow: hidden; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0 10pt; font-size: 9pt;
+        break-inside: avoid; }
+th, td { border: 1px solid #d0d5dd; padding: 3pt 5pt; vertical-align: top; }
+th { background: #eef2f6; text-align: left; }
+td[style*="right"], th[style*="right"] { font-variant-numeric: tabular-nums; }
+img { max-width: 100%; display: block; margin: 8pt auto 2pt; break-inside: avoid; }
+p:has(> img) { text-align: center; font-size: 9pt; color: #475467; }
+hr { display: none; }
+a { color: #2b6cb0; text-decoration: none; word-break: break-all; }
+blockquote { border-left: 3px solid #b7791f; margin: 8pt 0; padding: 2pt 10pt; color: #475467; }
+</style></head><body>
+<h1>2B Çarpışma Tespiti Motoru: C++ ve Python Karşılaştırması</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ders</strong></td>
+<td>MTM 4661 Nesneye Yönelik İleri Programlama — Araştırma Ödevi</td>
+</tr>
+<tr>
+<td><strong>Dil çifti</strong></td>
+<td>C++17 ↔ Python 3 (CPython)</td>
+</tr>
+<tr>
+<td><strong>Kod deposu</strong></td>
+<td><a href="https://github.com/novaybo/2d-collision-detection">https://github.com/novaybo/2d-collision-detection</a></td>
+</tr>
+<tr>
+<td><strong>Teslim</strong></td>
+<td>16.12.2026</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Grup üyesi</th>
+<th>Öğrenci no</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⟨Ad Soyad 1⟩</td>
+<td>⟨no⟩</td>
+</tr>
+<tr>
+<td>⟨Ad Soyad 2⟩</td>
+<td>⟨no⟩</td>
+</tr>
+<tr>
+<td>⟨Ad Soyad 3⟩</td>
+<td>⟨no⟩</td>
+</tr>
+<tr>
+<td>⟨Ad Soyad 4⟩</td>
+<td>⟨no⟩</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Özet</h2>
+<p>Bu çalışmada 2B uzayda daire ve eksen-hizalı dikdörtgenler arasındaki
+çarpışmaları bulan nesne yönelimli bir motor, C++17 ve Python 3'te aynı sınıf
+tasarımı ve aynı algoritmalarla yazılmıştır. Motor iki modda çalışır: tüm
+çiftleri deneyen O(N²) kaba kuvvet (brute force) ve uzamsal hash (spatial hash)
+tabanlı geniş faz (broad phase). İki dil, C++'ın ürettiği ortak ikili sahne
+dosyaları üzerinden <strong>birebir aynı girdiyi</strong> işler ve 1.000 – 1.000.000 nesne
+aralığındaki her ölçümde <strong>aynı çarpışma ve aday testi sayısını</strong> bulur;
+dolayısıyla ölçülen farklar algoritmadan değil dilden kaynaklanır.</p>
+<p>Başlıca bulgular: Python (CPython 3.14) spatial hash modunda C++'tan
+<strong>12–18×</strong>, brute force modunda <strong>37–77×</strong> yavaştır ve <strong>3,3–4,3×</strong> daha fazla
+bellek kullanır. Buna karşın algoritma seçimi dil seçiminden çok daha
+belirleyicidir: 100.000 nesnede <strong>Python + spatial hash, C++ + brute force'tan
+yaklaşık 100× hızlıdır.</strong> C++'ın derleme bedeli (temiz derleme ≈2,4 s) Python'un
+hazırlık maliyetinden (≈0,04 s) büyüktür, ancak tek bir 1M nesnelik turda
+kapanır.</p>
+<hr />
+<h2 class="chapter">1. Giriş</h2>
+<h3>1.1 Uygulama</h3>
+<p>Çarpışma tespiti; oyun motorları, fizik simülasyonları, robotik yol planlama ve
+parçacık sistemlerinin temel yapı taşıdır. Problem basittir — "N nesneden
+hangileri birbirine değiyor?" — ancak naif çözüm N(N−1)/2 çift dener ve
+1.000.000 nesnede yaklaşık 500 milyar teste ulaşır. Pratik motorlar bu yüzden
+iki aşamalı çalışır [1]:</p>
+<ol>
+<li><strong>Geniş faz (broad phase):</strong> Ucuz bir uzamsal yapı ile "çarpışıyor olabilir"
+   aday çiftleri bulur.</li>
+<li><strong>Dar faz (narrow phase):</strong> Yalnızca adaylar için kesin geometrik testi yapar.</li>
+</ol>
+<p>Uygulamamız:</p>
+<ul>
+<li>İki şekil türü: <strong>daire</strong> ve <strong>eksen-hizalı dikdörtgen (AABB)</strong>,</li>
+<li>Kesin dar faz testleri: daire–daire, dikdörtgen–dikdörtgen, daire–dikdörtgen,</li>
+<li>Geniş faz olarak <strong>tekdüze ızgara tabanlı spatial hash</strong> [1, 2],</li>
+<li>Karşılaştırma ölçütü olarak <strong>brute force</strong> modu,</li>
+<li>Ölçüm aracı (benchmark), birim testleri ve C++ tarafında SDL2 ile canlı
+  animasyon görüntüleyici içerir.</li>
+</ul>
+<h3>1.2 İkinci dil: Python</h3>
+<p>Python; dinamik tipli, yorumlanan (bytecode'a derlenip sanal makinede
+çalıştırılan), çöp toplayıcılı ve "her şey nesnedir" ilkesine dayanan çok
+paradigmalı bir dildir. Ölçümlerde referans uygulama olan <strong>CPython 3.14.10</strong>
+kullanılmıştır. Python'da sınıf, kalıtım, soyut sınıf (<code>abc</code> modülü),
+özellik (<code>@property</code>) ve dinamik bağlama (dynamic dispatch) dilin doğal
+parçasıdır; ancak erişim belirleyiciler (<code>private</code>/<code>protected</code>) yoktur ve tip
+denetimi çalışma zamanında yapılır.</p>
+<h3>1.3 Seçim gerekçeleri</h3>
+<p><strong>Uygulama neden çarpışma tespiti?</strong></p>
+<ul>
+<li><strong>OOP'ye doğal uyum:</strong> "Şekil" soyut kavramı, ondan türeyen somut şekiller ve
+  iki dinamik tipe göre doğru testi seçme ihtiyacı (çift dağıtım, <em>double
+  dispatch</em>) soyut sınıf, kalıtım ve çok biçimliliği zorunlu olarak kullandırır.</li>
+<li><strong>Ölçeklenebilirliği doğal olarak sınar:</strong> Nesne sayısı 1.000'den 1.000.000'a
+  çıkarılabilir; O(N²) ve ~O(N) iki algoritma aynı kodda karşılaştırılabilir.</li>
+<li><strong>Bellek yoğun:</strong> Milyonlarca küçük nesne, iki dilin nesne düzeni ve bellek
+  yönetimi farkını görünür kılar.</li>
+<li><strong>Doğrulanabilir:</strong> Brute force kesin referanstır; geniş fazın sonucu onunla
+  birebir karşılaştırılabilir.</li>
+</ul>
+<p><strong>İkinci dil neden Python?</strong></p>
+<ul>
+<li>Derlenen/statik tipli C++ ile yorumlanan/dinamik tipli Python, yürütme
+  modeli açısından en zıt iki uçtur; farklar grafiklerde en net bu çiftte
+  görülür.</li>
+<li>Python bilimsel hesaplama ve prototiplemede en yaygın dildir; "Python'da
+  prototip, C++'ta üretim" ikilemi pratikte sık karşılaşılan bir karardır.</li>
+<li>Grup üyelerinin Python deneyimi, kodun idiomatik yazılmasını sağlamıştır.</li>
+</ul>
+<h3>1.4 Literatür</h3>
+<p><strong>Çarpışma tespiti.</strong> Ericson [1], geniş faz yapılarını (tekdüze ızgara,
+hiyerarşik ızgara, quadtree, BVH, sweep-and-prune) karşılaştırır ve tekdüze
+ızgaranın, nesne boyutlarının benzer olduğu sahnelerde en basit ve en hızlı
+seçeneklerden biri olduğunu belirtir. Teschner vd. [2], ızgarayı sonsuz bir
+uzaya bir hash fonksiyonu ile eşleyen <em>optimized spatial hashing</em> yöntemini
+önerir; bizim <code>SpatialHash</code> sınıfımız bu fikrin 2B ve tam sayı anahtarlı
+basit bir biçimidir.</p>
+<p><strong>Dil karşılaştırmaları.</strong> Prechelt [3], aynı problemi yedi dilde yazdırarak
+betik dillerinin C/C++'tan genellikle birkaç kat ile bir mertebe arası yavaş
+ama daha kısa sürede ve daha az kodla yazıldığını göstermiştir. Pereira vd.
+[4], 27 dili <em>Computer Language Benchmarks Game</em> problemleri üzerinde
+karşılaştırmış; Python'un C'ye göre ortalama yaklaşık <strong>72× daha yavaş</strong> ve
+yaklaşık <strong>2,8× daha fazla bellek</strong> kullandığını raporlamıştır.</p>
+<p><strong>Benzer uygulamalar.</strong> Açık kaynakta spatial hash ile brute force'u karşılaştıran
+çalışmalar mevcuttur: C# / .NET [5], GDScript / Godot [6], TypeScript [7] ve
+JavaScript / Node.js [8]. Bu çalışmaların hepsi tek dilde iki algoritmayı
+karşılaştırır.</p>
+<p><strong>Benzer ve farklı yönlerimiz.</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Literatür [5–8]</th>
+<th>Dil karşılaştırmaları [3, 4]</th>
+<th>Bu çalışma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Algoritma kıyası (brute ↔ hash)</td>
+<td>✅</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Dil kıyası</td>
+<td>—</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Aynı girdinin iki dilde işlenmesi</td>
+<td>—</td>
+<td>kısmen</td>
+<td>✅ (ortak ikili sahne)</td>
+</tr>
+<tr>
+<td>Diller arası iş eşitliğinin doğrulanması</td>
+<td>—</td>
+<td>—</td>
+<td>✅ (aday sayısı eşit)</td>
+</tr>
+<tr>
+<td>OOP tasarım kıyası (aynı sınıf hiyerarşisi)</td>
+<td>—</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>1M nesneye kadar ölçek</td>
+<td>kısmen</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>Bulgularımız literatürle tutarlıdır: brute force modundaki Python/C++ oranı
+(37–77×) Pereira vd.'nin ~72× ortalamasıyla aynı mertebededir; bellek oranı
+(3,3–4,3×) ise onların ~2,8× değerinden biraz yüksektir, çünkü bizim
+uygulamamız milyonlarca küçük nesneden oluşur ve nesne başlığı yükü baskındır.
+Literatürle ayrıntılı sayısal kıyas için bkz. Bölüm 4.9.</p>
+<hr />
+<h2 class="chapter">2. Uygulamanın Algoritması</h2>
+<p>Bu bölüm dilden bağımsızdır.</p>
+<h3>2.1 Problem tanımı</h3>
+<p>Girdi: N şekil; her biri bir kimlik (<code>id</code>), merkez (<code>x</code>, <code>y</code>) ve
+türüne göre yarıçap ya da genişlik/yükseklik taşır.
+Çıktı: Kesişen tüm sırasız <code>(i, j)</code> çiftleri, <code>i &lt; j</code>. Kenar veya köşe teması
+çarpışma sayılır (<code>≤</code>).</p>
+<h3>2.2 Dar faz testleri</h3>
+<table>
+<thead>
+<tr>
+<th>Çift</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Daire–daire</td>
+<td>Merkezler arası uzaklığın karesi ≤ (r₁ + r₂)² — karekök gerekmez</td>
+</tr>
+<tr>
+<td>Dikdörtgen–dikdörtgen</td>
+<td>İki eksende de aralıklar örtüşüyor mu (AABB testi)</td>
+</tr>
+<tr>
+<td>Daire–dikdörtgen</td>
+<td>Daire merkezinin dikdörtgene en yakın noktası <code>clamp</code> ile bulunur; bu noktaya uzaklığın karesi ≤ r²</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Brute force</h3>
+<p>Her sırasız çift tam bir kez denenir: N(N−1)/2 dar faz testi, <strong>O(N²)</strong> zaman,
+O(1) ek bellek.</p>
+<h3>2.4 Spatial hash geniş fazı</h3>
+<p>Düzlem <code>cellSize</code> kenarlı karelere bölünür. Hücre koordinatı
+<code>(⌊x / cellSize⌋, ⌊y / cellSize⌋)</code> iki 32 bitlik tam sayı olarak tek bir 64 bitlik
+anahtara paketlenir ve bir hash tablosunda yalnızca <strong>dolu</strong> hücreler tutulur
+(sonsuz düzlem, sabit bellek ızgarası gerekmez).</p>
+<ol>
+<li><strong>Yerleştirme:</strong> Her şeklin sınır kutusu (AABB) kapsadığı tüm hücrelere
+   şeklin indeksiyle yazılır.</li>
+<li><strong>Sorgu:</strong> Her şekil <code>i</code> için kendi hücrelerindeki şekiller taranır; yalnızca
+   <code>j &gt; i</code> olanlar alınır (her çift bir kez).</li>
+<li><strong>Tekilleştirme:</strong> Bir aday birden çok ortak hücrede görünebilir. Her <code>i</code> için
+   artan bir "damga" (stamp) değeri kullanılır; <code>stamps[j] == damga</code> ise <code>j</code>
+   bu tur zaten denenmiştir. Bu yöntem her tur için küme oluşturmaz, O(1)'dir.</li>
+<li><strong>Dar faz:</strong> Kalan adaylar için kesin test yapılır.</li>
+</ol>
+<p><strong>Doğruluk:</strong> AABB'leri kesişen iki şekil mutlaka en az bir ortak hücreye
+düşer; bu nedenle yöntem <strong>yanlış negatif üretmez</strong>. Bu özellik testlerde
+brute force sonucu ile karşılaştırılarak doğrulanır.</p>
+<h3>2.5 Karmaşıklık</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Brute force</th>
+<th>Spatial hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zaman</td>
+<td>O(N²)</td>
+<td>O(N + C), C = aday çift sayısı</td>
+</tr>
+<tr>
+<td>Ek bellek</td>
+<td>O(1)</td>
+<td>O(N + dolu hücre sayısı)</td>
+</tr>
+<tr>
+<td>Dar faz testi</td>
+<td>N(N−1)/2</td>
+<td>≈ komşu çift sayısı</td>
+</tr>
+</tbody>
+</table>
+<p>Nesne yoğunluğu sabitken C, N ile doğrusal büyür; dolayısıyla hash yöntemi
+pratikte <strong>~O(N)</strong> davranır.</p>
+<h3>2.6 Sözde kod</h3>
+<pre><code>function BRUTE_FORCE(shapes):
+    count ← 0
+    for i ← 0 to n−1:
+        for j ← i+1 to n−1:
+            if shapes[i].intersects(shapes[j]):
+                count ← count + 1
+    return count
+
+function BROAD_PHASE(shapes, cellSize):
+    grid ← empty hash map  (key → list of indices)
+    for i ← 0 to n−1:
+        for each cell (cx, cy) covered by shapes[i].aabb():
+            grid[key(cx, cy)].append(i)
+
+    stamps ← array of n zeros;  stamp ← 0;  count ← 0
+    for i ← 0 to n−1:
+        stamp ← stamp + 1
+        for each cell (cx, cy) covered by shapes[i].aabb():
+            for j in grid[key(cx, cy)]:
+                if j ≤ i or stamps[j] = stamp: continue
+                stamps[j] ← stamp
+                if shapes[i].intersects(shapes[j]):     ← dar faz
+                    count ← count + 1
+    return count
+
+key(cx, cy) = (uint32(cx) &lt;&lt; 32) | uint32(cy)
+
+Circle.intersects(other)    = other.intersectsCircle(this)      ← double dispatch
+Rectangle.intersects(other) = other.intersectsRectangle(this)
+</code></pre>
+<h3>2.7 UML sınıf diyagramı</h3>
+<p>İki dilde de aynı sınıf hiyerarşisi kullanılmıştır (PlantUML kaynağı:
+<code>report/uml.puml</code>).</p>
+<pre><code>                ┌───────────────────────────────────┐
+                │        «abstract» Shape           │
+                ├───────────────────────────────────┤
+                │ # id: int                         │
+                │ # x, y: double                    │
+                ├───────────────────────────────────┤
+                │ + aabb(): AABB              {abs} │
+                │ + intersects(Shape): bool   {abs} │
+                │ + intersectsCircle(Circle)  {abs} │
+                │ + intersectsRectangle(Rect) {abs} │
+                └─────────────────┬─────────────────┘
+                                  △
+                 ┌────────────────┴────────────────┐
+        ┌────────┴─────────┐              ┌────────┴─────────┐
+        │      Circle      │              │    Rectangle     │
+        ├──────────────────┤              ├──────────────────┤
+        │ - radius: double │              │ - width, height  │
+        └──────────────────┘              └──────────────────┘
+
+  ┌──────────────────────────────┐ 1   1 ┌──────────────────────────────┐
+  │       CollisionEngine        │◆──────│         SpatialHash          │
+  ├──────────────────────────────┤       ├──────────────────────────────┤
+  │ - shapes: list&lt;Shape&gt;  (1..*)│       │ - cellSize: double           │
+  │ - stamps: list&lt;int&gt;          │       │ - cells: map&lt;uint64,list&lt;int&gt;&gt;│
+  ├──────────────────────────────┤       ├──────────────────────────────┤
+  │ + addShape(Shape)            │       │ + insert(AABB, id)           │
+  │ + forEachBruteForce(onPair)  │       │ + cellX(x), cellY(y)         │
+  │ + forEachBroadPhase(onPair)  │       │ + keyFor(cx, cy) {static}    │
+  │ + lastCandidateTests()       │       │ + bucket(key)                │
+  └──────────────────────────────┘       └──────────────────────────────┘
+       ◆ composition: motor, hash tablosunun ve şekillerin tek sahibidir
+</code></pre>
+<h3>2.8 Ölçüm akışı</h3>
+<pre><code> C++ collision_bench --export        ┌─────────────────────┐
+ (mt19937_64, seed=12345) ──────────▶│ data/world_N.bin    │ (CDW1 ikili sahne)
+                                     └──────┬───────┬──────┘
+                                            │       │
+                         C++ benchmark ◀────┘       └────▶ Python benchmark.py
+                         (sahneyi aynı seed ile          (dosyayı okur)
+                          yeniden üretir)
+                                │                                │
+                   brute / hash × tekrar                brute / hash × tekrar
+                                │                                │
+                  cpp_results.csv                      python_results.csv
+                                └───────────┬────────────────────┘
+                                            ▼
+                           report/plot_results.py → grafikler
+</code></pre>
+<hr />
+<h2 class="chapter">3. Uygulamanın Programlama Dillerine Göre Tasarımı</h2>
+<h3>3.1 Genel eşleme</h3>
+<table>
+<thead>
+<tr>
+<th>Kavram</th>
+<th>C++</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Soyut sınıf</td>
+<td>Saf sanal fonksiyon (<code>= 0</code>)</td>
+<td><code>abc.ABC</code> + <code>@abstractmethod</code></td>
+</tr>
+<tr>
+<td>Kalıtım</td>
+<td><code>class Circle final : public Shape</code></td>
+<td><code>class Circle(Shape)</code></td>
+</tr>
+<tr>
+<td>Çok biçimlilik</td>
+<td><code>virtual</code> → vtable üzerinden çağrı</td>
+<td>Her metot dinamik; çalışma zamanında öznitelik araması</td>
+</tr>
+<tr>
+<td>Double dispatch</td>
+<td><code>other.intersectsCircle(*this)</code></td>
+<td><code>other.intersects_circle(self)</code></td>
+</tr>
+<tr>
+<td>Kapsülleme</td>
+<td><code>private</code> / <code>protected</code>, <code>const</code> erişimciler</td>
+<td><code>_ad</code> adlandırma kuralı + salt-okunur <code>@property</code></td>
+</tr>
+<tr>
+<td>Kompozisyon</td>
+<td><code>SpatialHash hash_;</code> (değer olarak üye)</td>
+<td><code>self._hash = SpatialHash(...)</code> (referans)</td>
+</tr>
+<tr>
+<td>Şekil sahipliği</td>
+<td><code>std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt;</code></td>
+<td><code>list[Shape]</code>; referans sayımı + çöp toplayıcı</td>
+</tr>
+<tr>
+<td>Tip denetimi</td>
+<td>Derleme zamanı</td>
+<td>Çalışma zamanı (tip ipuçları yalnızca belgeleme)</td>
+</tr>
+<tr>
+<td>Bellek düzeni</td>
+<td>Alanlar bitişik, <code>double</code> = 8 byte</td>
+<td>Her alan ayrı bir nesneye işaretçi; <code>__slots__</code> ile <code>__dict__</code> yok</td>
+</tr>
+<tr>
+<td>Hash tablosu</td>
+<td><code>std::unordered_map&lt;uint64_t, std::vector&lt;int&gt;&gt;</code></td>
+<td><code>dict[int, list[int]]</code></td>
+</tr>
+<tr>
+<td>Geri çağırma (callback)</td>
+<td>Şablon (<code>template &lt;typename OnPair&gt;</code>), satır içine alınır</td>
+<td>Çağrılabilir nesne, her çağrıda fonksiyon çerçevesi</td>
+</tr>
+<tr>
+<td>Derleme</td>
+<td><code>g++ -O3 -march=native</code>, Make / CMake</td>
+<td>Yok; ilk importta otomatik <code>.pyc</code></td>
+</tr>
+<tr>
+<td>Çekirdek kod (boş/yorum hariç)</td>
+<td>444 satır (<code>.hpp</code> + <code>.cpp</code>)</td>
+<td>365 satır</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Soyut sınıf</h3>
+<p><strong>C++</strong> — <code>= 0</code> ile işaretlenen saf sanal fonksiyonlar sınıfı soyut yapar;
+<code>Shape</code> örneklenmeye çalışılırsa kod <strong>derlenmez</strong>.</p>
+<pre><code class="language-cpp">class Shape {
+public:
+    Shape(int id, double x, double y) noexcept : id_(id), x_(x), y_(y) {}
+    virtual ~Shape() = default;              // türetilmiş yıkıcılar doğru çağrılsın
+
+    virtual AABB aabb() const = 0;
+    virtual bool intersects(const Shape&amp; other) const = 0;
+    virtual bool intersectsCircle(const Circle&amp; other) const = 0;
+    virtual bool intersectsRectangle(const Rectangle&amp; other) const = 0;
+
+protected:
+    int id_;
+    double x_;
+    double y_;
+};
+</code></pre>
+<p><strong>Python</strong> — <code>ABC</code>'den türeyip <code>@abstractmethod</code> kullanan sınıf, soyut
+metotların hepsi gerçeklenmeden örneklenirse <strong>çalışma zamanında</strong> <code>TypeError</code>
+fırlatır.</p>
+<pre><code class="language-python">class Shape(ABC):
+    __slots__ = (&quot;_id&quot;, &quot;_x&quot;, &quot;_y&quot;)
+
+    def __init__(self, shape_id: int, x: float, y: float) -&gt; None:
+        self._id = shape_id
+        self._x = x
+        self._y = y
+
+    @abstractmethod
+    def aabb(self) -&gt; AABB: ...
+    @abstractmethod
+    def intersects(self, other: Shape) -&gt; bool: ...
+    @abstractmethod
+    def intersects_circle(self, other: Circle) -&gt; bool: ...
+    @abstractmethod
+    def intersects_rectangle(self, other: Rectangle) -&gt; bool: ...
+</code></pre>
+<p><strong>Analiz.</strong> Kavramsal olarak aynı tasarım iki dilde de ifade edilebilmektedir.
+Fark, hatanın <strong>ne zaman</strong> yakalandığındadır: C++ derleyicisi eksik bir
+gerçeklemeyi ya da yanlış imzayı (<code>override</code> anahtar sözcüğü sayesinde)
+derleme anında reddeder; Python bunu ancak nesne oluşturulurken fark eder ve
+yanlış yazılmış bir metot adını hiç fark etmeyebilir. C++'ta sanal yıkıcı
+(<code>virtual ~Shape()</code>) unutulursa <code>unique_ptr&lt;Shape&gt;</code> üzerinden silme tanımsız
+davranıştır; Python'da böyle bir kavram yoktur.</p>
+<h3>3.3 Çift dağıtım (double dispatch)</h3>
+<p>Bir <code>Shape&amp;</code> ile başka bir <code>Shape&amp;</code>'in kesişip kesişmediğini bulmak, <strong>iki</strong>
+dinamik tipe birden bağlıdır. Ziyaretçi (Visitor) desenine gitmeden, her sınıf
+<code>intersects</code> içinde kendi tipini <strong>diğer</strong> nesneye bildirir:</p>
+<pre><code class="language-cpp">// C++ — src/circle.cpp
+bool Circle::intersects(const Shape&amp; other) const {
+    return other.intersectsCircle(*this);      // 2. sanal çağrı: other'ın tipi
+}
+bool Circle::intersectsCircle(const Circle&amp; other) const {
+    const double dx = x_ - other.x_;
+    const double dy = y_ - other.y_;
+    const double reach = radius_ + other.radius_;
+    return dx * dx + dy * dy &lt;= reach * reach;
+}
+</code></pre>
+<pre><code class="language-python"># Python — collision/circle.py
+def intersects(self, other: Shape) -&gt; bool:
+    return other.intersects_circle(self)
+
+def intersects_circle(self, other: Circle) -&gt; bool:
+    dx = self._x - other._x
+    dy = self._y - other._y
+    reach = self._radius + other._radius
+    return dx * dx + dy * dy &lt;= reach * reach
+</code></pre>
+<p><strong>Analiz.</strong> Kod satır satır aynıdır. C++'ta her çağrı bir vtable dolaylaması
+(birkaç nanosaniye) ve <code>final</code> sınıflarda derleyici tarafından devirtualize
+edilebilir bir çağrıdır. Python'da ise her <code>other.intersects_circle(...)</code>
+çağrısı: (1) nesnenin tipinde öznitelik araması, (2) bağlı metot oluşturma,
+(3) yeni bir yığın çerçevesi, (4) her aritmetik işlem için kutulanmış <code>float</code>
+nesneleri demektir. Brute force'ta iç döngünün <strong>tamamı</strong> bu çağrılardan
+oluştuğu için dil farkı en çok bu modda büyür (Bölüm 4.6). Python'da aşırı
+yükleme (overloading) olmadığından metot adlarının tipe göre farklı olması
+(<code>intersects_circle</code> / <code>intersects_rectangle</code>) zorunludur; C++'ta aynı ad
+farklı parametre tipleriyle kullanılabilirdi.</p>
+<h3>3.4 Kapsülleme</h3>
+<pre><code class="language-cpp">class Circle final : public Shape {
+public:
+    double radius() const noexcept { return radius_; }   // yalnızca okuma
+private:
+    double radius_;
+};
+</code></pre>
+<pre><code class="language-python">class Circle(Shape):
+    __slots__ = (&quot;_radius&quot;,)
+
+    @property
+    def radius(self) -&gt; float:          # yalnızca okuma; setter tanımlanmadı
+        return self._radius
+</code></pre>
+<p><strong>Analiz.</strong> C++'ta <code>private</code> derleyici tarafından <strong>zorlanır</strong>. Python'da <code>_</code>
+öneki yalnızca bir <strong>sözleşmedir</strong>; <code>circle._radius = -1</code> yazılabilir.
+Python'da <code>@property</code> ile dışarıya salt-okunur arayüz sunulur, ancak sıcak
+döngüde (<code>intersects_circle</code>) performans için doğrudan <code>other._radius</code>
+alanına erişilmiştir — aynı sınıf ailesi içinde kabul gören bir Python
+pratiğidir; C++'ta ise <code>Circle</code> başka bir <code>Circle</code>'ın <code>private</code> alanına zaten
+yasal olarak erişebilir.</p>
+<h3>3.5 Bellek yönetimi ve sahiplik</h3>
+<pre><code class="language-cpp">class CollisionEngine {
+    std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; shapes_;   // tek sahip
+    SpatialHash hash_;                              // değer olarak gömülü (composition)
+    std::vector&lt;int&gt; stamps_;
+public:
+    template &lt;typename T, typename... Args&gt;
+    T&amp; emplaceShape(Args&amp;&amp;... args) {
+        auto shape = std::make_unique&lt;T&gt;(std::forward&lt;Args&gt;(args)...);
+        T&amp; ref = *shape;
+        shapes_.push_back(std::move(shape));        // sahiplik devri, kopya yok
+        return ref;
+    }
+};   // ~CollisionEngine() → tüm şekiller deterministik olarak serbest kalır
+</code></pre>
+<pre><code class="language-python">class CollisionEngine:
+    __slots__ = (&quot;_shapes&quot;, &quot;_hash&quot;, &quot;_stamps&quot;, &quot;_stamp_counter&quot;, &quot;_last_candidate_tests&quot;)
+
+    def __init__(self, cell_size: float = 16.0) -&gt; None:
+        self._shapes: list[Shape] = []          # referanslar; nesneler yığında
+        self._hash = SpatialHash(cell_size)     # composition (referans ile)
+        self._stamps: list[int] = []
+</code></pre>
+<p><strong>Analiz.</strong></p>
+<ul>
+<li><strong>C++ (RAII):</strong> Şekillerin ömrü <code>unique_ptr</code>'a bağlıdır; kopyalanamaz,
+  yalnızca taşınabilir (<code>std::move</code>). Motor yok edildiğinde bellek belirli bir
+  anda, ek maliyetsiz geri verilir. Hatalı kullanım (çift silme, sarkan işaretçi)
+  derleyici tarafından büyük ölçüde engellenir; kalan riskler AddressSanitizer
+  ile denetlenmiş, gerçekten de bir tanımsız davranış (negatif hücre
+  koordinatında <code>int64 &lt;&lt; 32</code>) bu yolla bulunup düzeltilmiştir.</li>
+<li><strong>Python (referans sayımı + döngüsel çöp toplayıcı):</strong> Geliştirici bellekle
+  hiç uğraşmaz; sızıntı ve sarkan işaretçi mümkün değildir. Bedeli, <strong>her</strong>
+  nesnenin bir başlık (referans sayacı + tip işaretçisi) taşıması ve her
+  <code>float</code>/<code>int</code> değerin de ayrı bir nesne olmasıdır.</li>
+<li><strong><code>__slots__</code>:</strong> Python nesneleri normalde öznitelikleri bir sözlükte
+  (<code>__dict__</code>) tutar. <code>__slots__</code> bunu sabit bir diziye çevirir. Ölçümümüzde
+  (200.000 <code>Circle</code>) nesne başına 216 → 176 byte (<strong>−%19</strong>) tasarruf
+  sağlamıştır. Python'da geliştiricinin bellek düzenine müdahale edebildiği
+  birkaç noktadan biridir.</li>
+<li><strong>Geçici nesneler:</strong> C++'ta <code>aabb()</code> dört <code>double</code>'lık bir değeri yığıtta
+  (stack) döndürür — maliyeti sıfıra yakındır. Python'da her <code>aabb()</code> çağrısı
+  yeni bir yığın (heap) nesnesi oluşturur ve hemen çöpe gider.</li>
+</ul>
+<h3>3.6 Spatial hash veri yapısı</h3>
+<pre><code class="language-cpp">std::uint64_t SpatialHash::keyFor(int cx, int cy) noexcept {
+    const std::uint64_t high = static_cast&lt;std::uint32_t&gt;(cx);
+    const std::uint64_t low  = static_cast&lt;std::uint32_t&gt;(cy);
+    return (high &lt;&lt; 32) | low;
+}
+void SpatialHash::insert(const AABB&amp; box, int id) {
+    for (int cx = cellX(box.minX); cx &lt;= cellX(box.maxX); ++cx)
+        for (int cy = cellY(box.minY); cy &lt;= cellY(box.maxY); ++cy)
+            cells_[keyFor(cx, cy)].push_back(id);    // yoksa boş vector oluşturulur
+}
+</code></pre>
+<pre><code class="language-python">_MASK32 = 0xFFFFFFFF
+
+@staticmethod
+def key_for(cx: int, cy: int) -&gt; int:
+    return ((cx &amp; _MASK32) &lt;&lt; 32) | (cy &amp; _MASK32)
+
+def insert(self, box: AABB, shape_id: int) -&gt; None:
+    for cx in range(self.cell_x(box.min_x), self.cell_x(box.max_x) + 1):
+        for cy in range(self.cell_y(box.min_y), self.cell_y(box.max_y) + 1):
+            key = self.key_for(cx, cy)
+            bucket = self._cells.get(key)
+            if bucket is None:
+                self._cells[key] = [shape_id]
+            else:
+                bucket.append(shape_id)
+</code></pre>
+<p><strong>Analiz.</strong> Python'da tam sayılar sınırsızdır; C++'taki <code>static_cast&lt;uint32_t&gt;</code>
+davranışı <code>&amp; 0xFFFFFFFF</code> maskesiyle taklit edilmiştir. Testlerde iki dilin
+negatif koordinatlar için <strong>bit düzeyinde aynı</strong> anahtarı ürettiği
+doğrulanmıştır. C++'ta <code>operator[]</code> olmayan anahtarı otomatik oluşturur;
+Python'da <code>dict.get</code> + koşul (veya <code>defaultdict</code>) gerekir. Python'un <code>dict</code>
+yapısı C ile yazılmış, oldukça optimize bir hash tablosudur; bu yüzden hash
+modunda dil farkı brute force'a göre daha küçüktür.</p>
+<h3>3.7 Geniş faz döngüsü ve geri çağırma</h3>
+<p>C++'ta <code>forEachBroadPhase</code> bir <strong>şablondur</strong>: geri çağırma lambda'sı derleme
+anında satır içine alınır ve boş lambda için hiç kod üretilmez. Python'da her
+çarpışma için gerçek bir fonksiyon çağrısı yapılır. Ayrıca C++'ta
+<code>stampCounter_</code> 32 bit <code>int</code> olduğu için taşma durumunda dizinin sıfırlanması
+gerekir; Python'da <code>int</code> taşmadığı için bu kontrol gereksizdir — dil
+özelliğinin kodu doğrudan sadeleştirdiği bir örnek.</p>
+<h3>3.8 Benzerlik ve farkların özeti</h3>
+<ul>
+<li><strong>Benzerlikler:</strong> Sınıf hiyerarşisi, metot imzaları, algoritma adımları ve
+  hatta değişken adları birebir aynı tutulabilmiştir. Python sürümü C++'tan
+  satır satır çevrilmiştir; tasarım açısından iki dil de bu problem için
+  yeterince ifade gücüne sahiptir.</li>
+<li><strong>C++'ın sağladıkları:</strong> Derleme anı tip ve imza denetimi, zorlanan
+  kapsülleme, değer semantiği (yığıtta <code>AABB</code>), sıfır maliyetli soyutlamalar
+  (şablon, <code>final</code>, satır içi), deterministik bellek yönetimi.</li>
+<li><strong>Python'un sağladıkları:</strong> Derleme adımı ve yapı sistemi gerektirmemesi,
+  daha kısa kod (çekirdek 365 vs 444 satır; başlık/kaynak ayrımı yok), bellek
+  hatalarının imkânsız olması, standart kütüphane ile (<code>struct</code>, <code>tracemalloc</code>,
+  <code>unittest</code>, <code>argparse</code>) ek bağımlılık olmadan ölçüm ve test.</li>
+</ul>
+<hr />
+<h2 class="chapter">4. Uygulamanın Ölçüm Deneyi</h2>
+<h3>4.1 Deney ortamı</h3>
+<table>
+<thead>
+<tr>
+<th>Bileşen</th>
+<th>Değer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>İşlemci</td>
+<td>Intel Core i5-12450H (12. nesil, 4P + 4E çekirdek, 12 iş parçacığı)</td>
+</tr>
+<tr>
+<td>Bellek</td>
+<td>7,5 GiB</td>
+</tr>
+<tr>
+<td>İşletim sistemi</td>
+<td>Arch Linux tabanlı Omarchy, Linux çekirdeği 7.2.14, x86_64</td>
+</tr>
+<tr>
+<td>C++ derleyici</td>
+<td>GCC (g++) 16.2.1, <code>-O3 -march=native -std=c++17</code></td>
+</tr>
+<tr>
+<td>Python yorumlayıcı</td>
+<td>CPython 3.14.10 (JIT kapalı, varsayılan derleme)</td>
+</tr>
+<tr>
+<td>Python kütüphaneleri</td>
+<td>Yalnızca standart kütüphane (<code>struct</code>, <code>tracemalloc</code>, <code>resource</code>, <code>time</code>)</td>
+</tr>
+<tr>
+<td>Güç</td>
+<td>Prize bağlı; ölçümler sırasında başka yoğun iş çalıştırılmadı</td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 Sahne ve parametreler</h3>
+<ul>
+<li><strong>Nesne sayıları:</strong> N ∈ {1.000; 10.000; 100.000; 500.000; 1.000.000}.</li>
+<li><strong>Dağılım:</strong> %50 daire (yarıçap 0,5–2), %50 dikdörtgen (kenar 0,5–3),
+  konumlar dünyada tekdüze dağılımlı.</li>
+<li><strong>Dünya boyutu:</strong> 10·√N kenarlı kare. Böylece <strong>nesne yoğunluğu sabit</strong>
+  kalır ve süre artışı yalnızca N'den kaynaklanır.</li>
+<li><strong>Hücre boyutu:</strong> 16 birim (C++'ta yapılan tarama ile seçilmiştir, bkz. Ek B).</li>
+<li><strong>Rastgelelik:</strong> <code>std::mt19937_64</code>, seed = 12345. C++'ın dağılım fonksiyonu
+  Python'da bit düzeyinde aynı üretilemediği için sahne C++ tarafından ikili
+  dosyaya (CDW1 formatı) yazılır ve <strong>Python aynı dosyayı okur</strong>.</li>
+</ul>
+<h3>4.3 Ölçüm yöntemi</h3>
+<table>
+<thead>
+<tr>
+<th>Metrik</th>
+<th>Yöntem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Çalışma süresi</td>
+<td>C++: <code>std::chrono::steady_clock</code>; Python: <code>time.perf_counter</code>. Yalnızca çarpışma tespiti ölçülür (sahne oluşturma hariç).</td>
+</tr>
+<tr>
+<td>Tekrar</td>
+<td>Spatial hash: <strong>5</strong> tekrar; brute force: C++ 1k/10k <strong>5</strong>, diğer tüm brute ölçümleri (100k dahil) <strong>3</strong> tekrar. Tablolarda <strong>ortalama</strong> verilir.</td>
+</tr>
+<tr>
+<td>Bellek</td>
+<td><code>/proc/self/status → VmHWM</code> (sürecin tepe fiziksel belleği), iki dilde aynı kaynak. Her (dil, N, mod) <strong>ayrı süreçte</strong> çalıştırılır.</td>
+</tr>
+<tr>
+<td>Python yığını</td>
+<td><code>tracemalloc</code> ile ayrı bir turda (izleme yavaşlattığı için süre ölçümünden ayrı).</td>
+</tr>
+<tr>
+<td>İşlemci kullanımı</td>
+<td><code>getrusage(RUSAGE_SELF)</code>: kullanıcı + sistem CPU süresi / duvar süresi.</td>
+</tr>
+<tr>
+<td>Derleme süresi</td>
+<td>Temiz ve artımlı derleme, 3 tekrar, tek iş parçacığı (<code>make -j1</code>).</td>
+</tr>
+<tr>
+<td>Brute force sınırı</td>
+<td>500k ve 1M için tek tur C++'ta ~1 saat, Python'da ~1,5 gün sürdüğünden ölçülmemiş, en büyük ölçülen noktadan (100k) O(N²) ile <strong>ekstrapole</strong> edilmiştir (<code>≈</code> ile işaretli).</td>
+</tr>
+</tbody>
+</table>
+<h3>4.4 Doğruluk ve diller arası eşitlik</h3>
+<p>Karşılaştırmanın geçerli olması için iki dilin <strong>aynı işi</strong> yapması gerekir.
+Her N için iki dilin bulduğu çarpışma sayısı ve dar faza giden aday çift sayısı:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">Çarpışma (C++ = Python)</th>
+<th style="text-align: right;">Aday testi (C++ = Python)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">1.844</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">842</td>
+<td style="text-align: right;">20.534</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td style="text-align: right;">8.458</td>
+<td style="text-align: right;">205.139</td>
+</tr>
+<tr>
+<td style="text-align: right;">500.000</td>
+<td style="text-align: right;">42.106</td>
+<td style="text-align: right;">1.025.563</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000.000</td>
+<td style="text-align: right;">84.391</td>
+<td style="text-align: right;">2.056.595</td>
+</tr>
+</tbody>
+</table>
+<p>Sayılar <strong>birebir aynıdır.</strong> Ayrıca her iki dilde de birim testleri brute
+force ile spatial hash'in ürettiği çift kümelerinin aynı olduğunu doğrular
+(C++: 1k/10k/50k × 4 seed; Python: seyrek ve yoğun rastgele sahneler + C++'ın
+dışa aktardığı sahne). Dolayısıyla aşağıdaki süre farkları algoritmadan değil,
+<strong>dilden ve yürütme modelinden</strong> kaynaklanır.</p>
+<h3>4.5 Çalışma süresi</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">C++ brute</th>
+<th style="text-align: right;">C++ hash</th>
+<th style="text-align: right;">Python brute</th>
+<th style="text-align: right;">Python hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1,69 ms</td>
+<td style="text-align: right;">0,16 ms</td>
+<td style="text-align: right;">130,3 ms</td>
+<td style="text-align: right;">2,35 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">295,9 ms</td>
+<td style="text-align: right;">1,45 ms</td>
+<td style="text-align: right;">12,75 s</td>
+<td style="text-align: right;">25,3 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td style="text-align: right;">35,09 s</td>
+<td style="text-align: right;">19,3 ms</td>
+<td style="text-align: right;">21,4 dk</td>
+<td style="text-align: right;">346,3 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">500.000</td>
+<td style="text-align: right;">≈14,6 dk</td>
+<td style="text-align: right;">169,4 ms</td>
+<td style="text-align: right;">≈8,9 sa</td>
+<td style="text-align: right;">2,29 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000.000</td>
+<td style="text-align: right;">≈58,5 dk</td>
+<td style="text-align: right;">412,3 ms</td>
+<td style="text-align: right;">≈35,7 sa</td>
+<td style="text-align: right;">4,93 s</td>
+</tr>
+</tbody>
+</table>
+<p>Tekrar sayısı: hash 5, brute force 3/5; <code>≈</code> = 100k ölçümünden O(N²) ekstrapolasyon.</p>
+<p><img alt="Şekil 1 — Çalışma süresi, iki dil × iki mod (log-log)" src="figures/fig8_lang_time.png"><br>Şekil 1 — Çalışma süresi, iki dil × iki mod (log-log)</p>
+<p><strong>Yorum.</strong></p>
+<ul>
+<li>Log-log grafikte iki dilin eğrileri <strong>paraleldir</strong>: brute force'un eğimi 2
+  (O(N²)), spatial hash'in eğimi ≈1'dir (≈O(N)). Dil, karmaşıklık sınıfını
+  değiştirmez; eğriyi yalnızca dikey olarak kaydırır.</li>
+<li><strong>Algoritma, dilden daha belirleyicidir.</strong> 10k nesnede Python + hash
+  (25 ms), C++ + brute force'tan (296 ms) 12×; 100k'da 101× hızlıdır.
+  1M nesnede Python + hash 4,9 s'de biterken C++ + brute force ≈58 dakika sürer.</li>
+<li>Python'da brute force 100k nesnede bile 21 dakikadır; Python'da yanlış
+  algoritmanın bedeli, C++'takinden çok daha erken hissedilir.</li>
+</ul>
+<h3>4.6 Dil farkının N ile değişimi</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">Python / C++ (brute)</th>
+<th style="text-align: right;">Python / C++ (hash)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">77,2×</td>
+<td style="text-align: right;">14,6×</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">43,1×</td>
+<td style="text-align: right;">17,5×</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td style="text-align: right;">36,6×</td>
+<td style="text-align: right;">17,9×</td>
+</tr>
+<tr>
+<td style="text-align: right;">500.000</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">13,5×</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000.000</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">11,9×</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Şekil 2 — Python/C++ süre oranı" src="figures/fig10_lang_ratio.png"><br>Şekil 2 — Python/C++ süre oranı</p>
+<p><strong>Farkın nedenleri.</strong></p>
+<ol>
+<li><strong>Brute force'ta fark en büyük:</strong> İç döngü yalnızca "sanal çağrı + birkaç
+   kayan nokta işlemi"dir. C++'ta bu, derleyicinin kayıtçılarda tuttuğu birkaç
+   makine komutudur. CPython'da ise her adım bir bytecode komutudur; her
+   çağrıda öznitelik araması, çerçeve oluşturma ve her ara sonuç için yeni bir
+   <code>float</code> nesnesi gerekir. Yorumlayıcının sabit maliyeti tamamen açıkta kalır.</li>
+<li><strong>Hash modunda fark daha küçük:</strong> Zamanın önemli kısmı hash tablosu
+   işlemlerine gider. Python'un <code>dict</code> ve <code>list</code> yapıları C ile yazılmıştır;
+   bu işlemlerde Python "C hızında" çalışır. C++ tarafında ise
+   <code>unordered_map</code>'in düğüm tabanlı yapısı önbellek kaçırmalarına yol açar.</li>
+<li><strong>Oran büyük N'de daralıyor:</strong> 1k brute'ta tüm veri C++ için L1/L2
+   önbelleğe sığar ve C++ en avantajlı konumdadır (77×). N büyüdükçe C++ da
+   bellek gecikmesine takılır (dağınık <code>unique_ptr</code> nesneleri, büyük hash
+   tablosu). Python zaten her erişimde işaretçi takip ettiği için görece
+   daha az kaybeder; oran hash modunda 18× → 12×'e iner.</li>
+</ol>
+<h3>4.7 Bellek kullanımı</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">C++ hash</th>
+<th style="text-align: right;">Python hash</th>
+<th style="text-align: right;">Python / C++</th>
+<th style="text-align: right;">Python yığını: şekiller</th>
+<th style="text-align: right;">Python yığını: tur tepe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">4,1 MB</td>
+<td style="text-align: right;">17,6 MB</td>
+<td style="text-align: right;">4,3×</td>
+<td style="text-align: right;">0,2 MB</td>
+<td style="text-align: right;">0,3 MB</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">5,1 MB</td>
+<td style="text-align: right;">20,7 MB</td>
+<td style="text-align: right;">4,1×</td>
+<td style="text-align: right;">1,8 MB</td>
+<td style="text-align: right;">3,0 MB</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td style="text-align: right;">15,2 MB</td>
+<td style="text-align: right;">52,5 MB</td>
+<td style="text-align: right;">3,5×</td>
+<td style="text-align: right;">18,3 MB</td>
+<td style="text-align: right;">29,9 MB</td>
+</tr>
+<tr>
+<td style="text-align: right;">500.000</td>
+<td style="text-align: right;">59,8 MB</td>
+<td style="text-align: right;">201,6 MB</td>
+<td style="text-align: right;">3,4×</td>
+<td style="text-align: right;">91,5 MB</td>
+<td style="text-align: right;">155,2 MB</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000.000</td>
+<td style="text-align: right;">115,8 MB</td>
+<td style="text-align: right;">386,7 MB</td>
+<td style="text-align: right;">3,3×</td>
+<td style="text-align: right;">183,1 MB</td>
+<td style="text-align: right;">310,5 MB</td>
+</tr>
+</tbody>
+</table>
+<p>Brute force modunda tepe bellek: 1.000: C++ 4,0 MB, Python 17,5 MB; 10.000: C++ 4,6 MB, Python 19,5 MB; 100.000: C++ 10,8 MB, Python 42,2 MB.</p>
+<p><img alt="Şekil 3 — Tepe bellek (hash modu)" src="figures/fig9_lang_memory.png"><br>Şekil 3 — Tepe bellek (hash modu)</p>
+<p><strong>Yorum.</strong></p>
+<ul>
+<li><strong>Küçük N'de</strong> fark çoğunlukla yorumlayıcının sabit maliyetidir: boş bir
+  CPython süreci ≈9,4 MB, <code>collision</code> paketi import edildikten sonra
+  ≈12,4 MB kullanır; C++ süreci ≈4 MB.</li>
+<li><strong>Büyük N'de</strong> nesne başına maliyet belirleyicidir. 1M şekil Python'da
+  ≈183 MB (şekil başına ≈190 byte: nesne başlığı + kutulanmış <code>float</code>'lar +
+  liste girdisi); C++'ta <code>Circle</code> 40, <code>Rectangle</code> 48 byte + 8 byte
+  <code>unique_ptr</code> + ayırıcı yükü.</li>
+<li>Python'da hash turu sırasında yığın, şekillerin ≈1,7 katına çıkar
+  (183 → 310 MB): hücre listeleri, <code>dict</code> girdileri ve geçici <code>AABB</code>
+  nesneleri.</li>
+<li>Brute force ek veri yapısı kullanmadığı için iki dilde de hafiftir
+  (100k: C++ 10,8 MB, Python 42,2 MB).</li>
+</ul>
+<h3>4.8 Ölçeklenebilirlik</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">Hash hızlanması (C++)</th>
+<th style="text-align: right;">Hash hızlanması (Python)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">10,5×</td>
+<td style="text-align: right;">55,4×</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">204×</td>
+<td style="text-align: right;">504×</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td style="text-align: right;">1.817×</td>
+<td style="text-align: right;">3.712×</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000.000</td>
+<td style="text-align: right;">≈8.510×</td>
+<td style="text-align: right;">≈26.087×</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Doğru veri yapısının kazancı <strong>Python'da daha büyüktür.</strong> Python'da her dar faz
+  testi pahalı olduğundan, testlerin sayısını 500 milyardan 2 milyona indirmek
+  daha çok kazandırır.</li>
+<li>N 1.000 kat arttığında (1k → 1M) hash süresi C++'ta ≈2.560×, Python'da
+  ≈2.090× artmıştır. Bu, ideal doğrusal artıştan (1.000×) fazladır; nedeni
+  hash tablosunun büyüyüp önbelleğe sığmamasıdır (bkz. Ek B, hücre taraması).</li>
+<li>Bellek iki dilde de N ile doğrusal büyür; eğim Python'da ≈3,3 kat diktir.</li>
+<li><strong>Pratik sınır:</strong> 7,5 GiB RAM'li test makinesinde C++ 1M nesneyi 116 MB ile
+  işlerken Python 387 MB kullanmıştır. Aynı bellek bütçesiyle C++ yaklaşık
+  3 kat daha büyük sahneleri işleyebilir.</li>
+</ul>
+<h3>4.9 İşlemci kullanımı</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th>Mod</th>
+<th style="text-align: right;">C++ kullanıcı / sistem CPU</th>
+<th style="text-align: right;">C++ CPU %</th>
+<th style="text-align: right;">Python kullanıcı / sistem CPU</th>
+<th style="text-align: right;">Python CPU %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td>hash</td>
+<td style="text-align: right;">0,80 ms / 0,00 ms</td>
+<td style="text-align: right;">%99,8</td>
+<td style="text-align: right;">11,7 ms / 0,09 ms</td>
+<td style="text-align: right;">%99,9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td>hash</td>
+<td style="text-align: right;">7,20 ms / 0,02 ms</td>
+<td style="text-align: right;">%99,7</td>
+<td style="text-align: right;">126,1 ms / 0,00 ms</td>
+<td style="text-align: right;">%99,8</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td>hash</td>
+<td style="text-align: right;">96,2 ms / 0,09 ms</td>
+<td style="text-align: right;">%99,7</td>
+<td style="text-align: right;">1,72 s / 6,02 ms</td>
+<td style="text-align: right;">%99,8</td>
+</tr>
+<tr>
+<td style="text-align: right;">500.000</td>
+<td>hash</td>
+<td style="text-align: right;">842,7 ms / 0,00 ms</td>
+<td style="text-align: right;">%99,5</td>
+<td style="text-align: right;">11,39 s / 14,0 ms</td>
+<td style="text-align: right;">%99,8</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000.000</td>
+<td>hash</td>
+<td style="text-align: right;">2,05 s / 7,07 ms</td>
+<td style="text-align: right;">%99,7</td>
+<td style="text-align: right;">24,51 s / 68,7 ms</td>
+<td style="text-align: right;">%99,8</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td>brute</td>
+<td style="text-align: right;">8,40 ms / 0,00 ms</td>
+<td style="text-align: right;">%99,6</td>
+<td style="text-align: right;">390,5 ms / 0,02 ms</td>
+<td style="text-align: right;">%99,9</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td>brute</td>
+<td style="text-align: right;">1,48 s / 0,00 ms</td>
+<td style="text-align: right;">%99,9</td>
+<td style="text-align: right;">38,20 s / 0,00 ms</td>
+<td style="text-align: right;">%99,9</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td>brute</td>
+<td style="text-align: right;">105,05 s / 0,89 ms</td>
+<td style="text-align: right;">%99,8</td>
+<td style="text-align: right;">64,2 dk / 11,0 ms</td>
+<td style="text-align: right;">%99,9</td>
+</tr>
+</tbody>
+</table>
+<p>CPU süreleri tüm tekrarların toplamıdır; CPU % = (kullanıcı + sistem) / duvar süresi. %100 = bir çekirdeğin tamamı (makinede 12 iş parçacığı vardır).</p>
+<p><strong>Yorum.</strong> İki uygulama da <strong>tek iş parçacıklıdır</strong>; ölçüm sırasında CPU
+kullanımı ≈%100 (tek çekirdek) çıkmıştır. 12 iş parçacıklı test makinesinde
+bu, toplam kapasitenin ≈%8'idir. Sistem (çekirdek) CPU süresi hash modunda
+yalnızca büyük N'de, bellek ayırma (sayfa hatası) nedeniyle görünür hale
+gelir. Paralelleştirme potansiyeli bakımından iki dil farklıdır: C++'ta geniş
+faz iş parçacıklarına bölünebilir; CPython 3.14'ün varsayılan derlemesinde
+GIL (Global Interpreter Lock) nedeniyle saf Python iş parçacıkları aynı anda
+yalnızca bir çekirdek kullanabilir — çok çekirdek için <code>multiprocessing</code> ya
+da serbest iş parçacıklı (free-threaded) derleme gerekir.</p>
+<h3>4.10 Derleme ve hazırlık süresi</h3>
+<table>
+<thead>
+<tr>
+<th>Adım</th>
+<th style="text-align: right;">C++ (-O0)</th>
+<th style="text-align: right;">C++ (-O2)</th>
+<th style="text-align: right;">C++ (-O3 -march=native)</th>
+<th style="text-align: right;">Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temiz derleme (bench + test)</td>
+<td style="text-align: right;">1,85 s</td>
+<td style="text-align: right;">2,35 s</td>
+<td style="text-align: right;">2,44 s</td>
+<td style="text-align: right;">42,1 ms (<code>compileall</code>)</td>
+</tr>
+<tr>
+<td>Artımlı derleme (1 dosya değişti)</td>
+<td style="text-align: right;">950,8 ms</td>
+<td style="text-align: right;">1,34 s</td>
+<td style="text-align: right;">1,38 s</td>
+<td style="text-align: right;">— (otomatik)</td>
+</tr>
+<tr>
+<td>Çıktı boyutu (<code>collision_bench</code> / <code>.pyc</code>)</td>
+<td style="text-align: right;">211 KB</td>
+<td style="text-align: right;">64 KB</td>
+<td style="text-align: right;">67 KB</td>
+<td style="text-align: right;">47 KB</td>
+</tr>
+<tr>
+<td>Yorumlayıcı başlangıcı</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">8,99 ms</td>
+</tr>
+<tr>
+<td>Süreç başlat + <code>import collision</code> (soğuk / sıcak)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">24,2 ms / 20,4 ms</td>
+</tr>
+</tbody>
+</table>
+<p>3 tekrar ortalaması; C++ tek iş parçacığıyla (<code>make -j1</code>) derlenmiştir.</p>
+<p><strong>Optimizasyon düzeyinin çalışma süresine etkisi (C++):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ölçüm</th>
+<th style="text-align: right;">-O0</th>
+<th style="text-align: right;">-O2</th>
+<th style="text-align: right;">-O3 -march=native</th>
+<th style="text-align: right;">Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brute force, 10k</td>
+<td style="text-align: right;">1,66 s</td>
+<td style="text-align: right;">322,2 ms</td>
+<td style="text-align: right;">292,7 ms</td>
+<td style="text-align: right;">12,75 s</td>
+</tr>
+<tr>
+<td>Hash, 10k</td>
+<td style="text-align: right;">3,70 ms</td>
+<td style="text-align: right;">2,31 ms</td>
+<td style="text-align: right;">1,96 ms</td>
+<td style="text-align: right;">25,3 ms</td>
+</tr>
+<tr>
+<td>Hash, 1M</td>
+<td style="text-align: right;">1,04 s</td>
+<td style="text-align: right;">447,5 ms</td>
+<td style="text-align: right;">402,5 ms</td>
+<td style="text-align: right;">4,93 s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Yorum.</strong></p>
+<ul>
+<li>C++ bir "yaz → derle → çalıştır" döngüsü gerektirir: tek bir dosya
+  değişikliğinde bile ≈1,4 s beklenir. Python'da bu adım yoktur; değişiklik
+  anında çalıştırılabilir. Bu, geliştirme hızında Python lehine somut bir
+  farktır.</li>
+<li>Ancak derleme bedeli bir kez ödenir: tek bir 1M nesnelik hash turunda
+  C++'ın Python'a göre kazancı (≈4,5 s), temiz derleme süresinden büyüktür.</li>
+<li><strong>Optimizasyonsuz (-O0) C++ bile Python'dan 5–8× hızlıdır.</strong> Yani farkın
+  büyük kısmı derleyici optimizasyonlarından değil, <strong>yürütme modelinden</strong>
+  (makine kodu ↔ bytecode yorumlama, değer tipleri ↔ kutulanmış nesneler)
+  gelir. -O3, -O0'a göre brute force'ta ≈5,7×, hash'te ≈2,6× ek kazanç sağlar.</li>
+</ul>
+<h3>4.11 Python ısınma (warm-up) maliyeti</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;"><code>import collision</code></th>
+<th style="text-align: right;">Sahne yükleme (dosya → nesneler)</th>
+<th style="text-align: right;">İlk tur / ortalama (hash)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">11,7 ms</td>
+<td style="text-align: right;">3,51 ms</td>
+<td style="text-align: right;">2,36 ms / 2,35 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">11,7 ms</td>
+<td style="text-align: right;">5,35 ms</td>
+<td style="text-align: right;">24,9 ms / 25,3 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">100.000</td>
+<td style="text-align: right;">11,7 ms</td>
+<td style="text-align: right;">45,1 ms</td>
+<td style="text-align: right;">333,1 ms / 346,3 ms</td>
+</tr>
+<tr>
+<td style="text-align: right;">500.000</td>
+<td style="text-align: right;">11,6 ms</td>
+<td style="text-align: right;">251,7 ms</td>
+<td style="text-align: right;">2,21 s / 2,29 s</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.000.000</td>
+<td style="text-align: right;">12,5 ms</td>
+<td style="text-align: right;">559,6 ms</td>
+<td style="text-align: right;">4,86 s / 4,93 s</td>
+</tr>
+</tbody>
+</table>
+<p>CPython 3.14 varsayılan olarak JIT kullanmadığından ilk tur ile ortalama
+arasında anlamlı fark yoktur (Java/C#/PyPy gibi JIT'li ortamlarda ilk tur
+belirgin biçimde yavaş olurdu). Asıl başlangıç maliyeti 1M şeklin Python
+nesnesi olarak oluşturulmasıdır (0,56 s, bir hash turunun ≈%11'i).</p>
+<h3>4.12 Literatürle karşılaştırma</h3>
+<table>
+<thead>
+<tr>
+<th>Kaynak</th>
+<th>Ortam</th>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">Brute force</th>
+<th style="text-align: right;">Spatial hash</th>
+<th style="text-align: right;">Hızlanma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bu çalışma</td>
+<td>C++ / i5-12450H</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1,69 ms</td>
+<td style="text-align: right;">0,16 ms</td>
+<td style="text-align: right;">10,5×</td>
+</tr>
+<tr>
+<td>Bu çalışma</td>
+<td>Python / i5-12450H</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">130,3 ms</td>
+<td style="text-align: right;">2,35 ms</td>
+<td style="text-align: right;">55×</td>
+</tr>
+<tr>
+<td>Shendriks [5]</td>
+<td>C# .NET 10 / i7-12700H</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1,88 ms</td>
+<td style="text-align: right;">0,39 ms</td>
+<td style="text-align: right;">4,8×</td>
+</tr>
+<tr>
+<td>Bu çalışma</td>
+<td>C++ / i5-12450H</td>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">295,9 ms</td>
+<td style="text-align: right;">1,45 ms</td>
+<td style="text-align: right;">204×</td>
+</tr>
+<tr>
+<td>Bu çalışma</td>
+<td>Python / i5-12450H</td>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">12,75 s</td>
+<td style="text-align: right;">25,3 ms</td>
+<td style="text-align: right;">504×</td>
+</tr>
+<tr>
+<td>Raduacg [6]</td>
+<td>GDScript (yorumlanan)</td>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">~1.500 ms</td>
+<td style="text-align: right;">8–15 ms</td>
+<td style="text-align: right;">~100–187×</td>
+</tr>
+<tr>
+<td>CST Solution [8]</td>
+<td>JavaScript / Node 23, Apple M3</td>
+<td style="text-align: right;">10.000</td>
+<td style="text-align: right;">52,4 ms</td>
+<td style="text-align: right;">0,89 ms</td>
+<td style="text-align: right;">~59×</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>C# ile aynı sınıf donanımda brute force süresi C++ ile %11 içindedir
+  (1,88 vs 1,69 ms) — ölçüm düzeneğimizin makul olduğunu gösterir.</li>
+<li>Yorumlanan GDScript'in 10k brute force süresi (~1,5 s) C++ (0,30 s) ile
+  Python (12,7 s) arasındadır.</li>
+<li>Python/C++ oranımız (brute force'ta 37–77×), Pereira vd. [4]'nin Python/C
+  için raporladığı ≈72× ortalamasıyla aynı mertebededir.</li>
+</ul>
+<hr />
+<h2 class="chapter">5. Sonuç</h2>
+<h3>5.1 Hangi durumda hangi dil?</h3>
+<p>Amaç bir dili her alanda üstün ilan etmek değil, gereksinime göre seçim
+yapabilmektir. Somut bulgularımıza göre:</p>
+<table>
+<thead>
+<tr>
+<th>Gereksinim</th>
+<th>Tercih</th>
+<th>Gerekçe (bu çalışmadaki bulgu)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gerçek zamanlı çalışma (ör. 60 FPS oyun, kare başına ≤16 ms)</td>
+<td><strong>C++</strong></td>
+<td>100k nesnede hash turu C++'ta 19 ms, Python'da 346 ms. 16 ms bütçesine C++ ~80k, Python yalnızca ~6k nesneye kadar sığar.</td>
+</tr>
+<tr>
+<td>Çok büyük sahne / sınırlı bellek (gömülü sistem, mobil, 1M+ nesne)</td>
+<td><strong>C++</strong></td>
+<td>Aynı sahne Python'da 3,3× daha fazla bellek ister (1M: 116 MB ↔ 387 MB).</td>
+</tr>
+<tr>
+<td>Algoritma prototipleme, doğrulama, eğitim</td>
+<td><strong>Python</strong></td>
+<td>Derleme yok; çekirdek kod %18 daha kısa; bellek hatası imkânsız. Python'da yazdığımız sürüm C++ ile aynı sonucu ilk denemede verdi.</td>
+</tr>
+<tr>
+<td>Ölçüm, analiz, görselleştirme, otomasyon betikleri</td>
+<td><strong>Python</strong></td>
+<td>Bu projedeki tüm grafik, tarama ve test altyapısı yalnızca Python standart kütüphanesiyle yazıldı.</td>
+</tr>
+<tr>
+<td>Tek seferlik / küçük veri (≤10k nesne) toplu işler</td>
+<td><strong>Python</strong> yeterli</td>
+<td>10k nesnede hash turu 25 ms; kullanıcı farkı hissetmez.</td>
+</tr>
+<tr>
+<td>Çok çekirdekli ölçekleme</td>
+<td><strong>C++</strong></td>
+<td>Saf CPython iş parçacıkları GIL nedeniyle tek çekirdekle sınırlı (Bölüm 4.9).</td>
+</tr>
+<tr>
+<td>Hata maliyetinin yüksek olduğu, uzun ömürlü kod tabanı</td>
+<td><strong>C++</strong> (dikkatli) / <strong>Python</strong> (testlerle)</td>
+<td>C++ tip hatalarını derleme anında yakalar ama bellek hatasına açıktır (ASan ile gerçek bir hata bulduk); Python bellek açısından güvenlidir ama tip/imza hatalarını çalışma zamanında gösterir.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>En önemli bulgu:</strong> Dil seçimi sabit bir çarpan (12–77×) etkisi yaparken
+<strong>algoritma seçimi karmaşıklık sınıfını</strong> değiştirir. Python + doğru algoritma,
+C++ + yanlış algoritmayı 100k nesnede 100 kat geçmektedir. Bu nedenle pratik
+öneri: algoritmayı Python'da geliştir ve doğrula; performans darboğazı
+kanıtlanırsa yalnızca sıcak döngüyü C++'a taşı (Python'un C eklentileri,
+<code>pybind11</code> vb. bu karma modeli destekler).</p>
+<h3>5.2 Çalışmanın katkısı</h3>
+<p>⟨Grup olarak değerlendirmenizi yazın. Aşağıdaki maddeler taslaktır;
+deneyiminize göre düzenleyin.⟩</p>
+<ul>
+<li><strong>Olumlu:</strong> Aynı tasarımı iki dilde yazmak, soyut sınıf, sanal fonksiyon ve
+  kapsülleme gibi kavramların "dil özelliği" ile "tasarım fikri" arasındaki
+  farkını somutlaştırdı. Örneğin double dispatch, Python'da aşırı yükleme
+  olmadığı için metot adlarının farklılaştırılmasını gerektirdi.</li>
+<li><strong>Olumlu:</strong> Performans ölçümünün kendisinin bir mühendislik problemi olduğunu
+  öğrendik: aynı girdiyi garanti etmek (ortak ikili sahne), aynı işi
+  doğrulamak (aday sayısı), süreç başına bellek ölçmek ve O(N²) ölçümlerin
+  pratik sınırlarını yönetmek gerekti.</li>
+<li><strong>Olumlu:</strong> AddressSanitizer'ın C++ kodunda gerçek bir tanımsız davranışı
+  yakalaması, C++'ta bellek güvenliğinin araç desteği olmadan ne kadar kırılgan
+  olduğunu gösterdi.</li>
+<li><strong>Olumsuz / sınır:</strong> Ölçümler tek bir makinede ve tek tip (seyrek, tekdüze)
+  sahnede yapıldı; PyPy gibi JIT'li bir Python implementasyonu (test
+  makinesinde kurulu değildi) denenmedi.</li>
+</ul>
+<h3>5.3 Sınırlar</h3>
+<ul>
+<li>500k ve 1M nesnede brute force ölçülmemiş, ekstrapole edilmiştir.</li>
+<li>Python yalnızca CPython ile ölçülmüştür. CPython, Python'un referans
+  implementasyonu ve Linux dağıtımlarında/python.org kurulumunda gelen
+  varsayılan yorumlayıcıdır; Python ekosistemi (NumPy vb.) de onun C
+  arayüzüne dayanır. Bu yüzden "Python kullanan bir ekibin" gerçekçi
+  karşılığıdır. JIT derleyicili PyPy test makinesinde kurulu değildi;
+  bu tür sıkı döngülü saf Python kodunda farkı önemli ölçüde kapatabilir.</li>
+<li>Python bilinçli olarak <strong>saf Python</strong> yazılmıştır. NumPy ile vektörleştirme
+  hız farkını büyük ölçüde kapatırdı, ancak şekil başına nesne ve sanal çağrı
+  içeren OOP tasarımını ortadan kaldırarak karşılaştırmayı "dil" kıyasından
+  "kütüphane" kıyasına çevirirdi.</li>
+<li>Sahne seyrek ve tekdüze dağılımlıdır; yoğun ya da kümelenmiş sahnelerde
+  oranlar değişebilir.</li>
+</ul>
+<hr />
+<h2 class="chapter">6. Referanslar</h2>
+<p>[1] C. Ericson, <em>Real-Time Collision Detection</em>. Morgan Kaufmann, 2004
+(Bölüm 7: Spatial Partitioning).</p>
+<p>[2] M. Teschner, B. Heidelberger, M. Müller, D. Pomeranets, M. Gross,
+"Optimized Spatial Hashing for Collision Detection of Deformable Objects,"
+<em>Proc. Vision, Modeling, Visualization (VMV)</em>, 2003.</p>
+<p>[3] L. Prechelt, "An Empirical Comparison of Seven Programming Languages,"
+<em>IEEE Computer</em>, 33(10), s. 23–29, 2000.</p>
+<p>[4] R. Pereira, M. Couto, F. Ribeiro, R. Rua, J. Cunha, J. P. Fernandes,
+J. Saraiva, "Energy Efficiency across Programming Languages," <em>Proc. ACM
+SIGPLAN Int. Conf. on Software Language Engineering (SLE)</em>, 2017.</p>
+<p>[5] S. Hendriks, "Shmup Devlog #3 — Collisions," 2026.
+<a href="https://shendriks.dev/devlog/2d-shmup/0003-collisions">https://shendriks.dev/devlog/2d-shmup/0003-collisions</a></p>
+<p>[6] Raduacg, "Broadphase Collision (Spatial Hashing)",
+game-mechanics-optimizations. <a href="https://github.com/raduacg/game-mechanics-optimizations">https://github.com/raduacg/game-mechanics-optimizations</a></p>
+<p>[7] m2-md, "Shaking Hands with Everyone — Broad-Phase Collision &amp; Spatial
+Hashing." <a href="https://github.com/m2-md/broad-phase-collision-spatial-hash">https://github.com/m2-md/broad-phase-collision-spatial-hash</a></p>
+<p>[8] CST Solution, "At how many objects does naive collision detection break?",
+2026. <a href="https://cstsolution.com/blog/collision-broadphase">https://cstsolution.com/blog/collision-broadphase</a></p>
+<p>[9] J. Bruce, "Broad-Phase Collision Detection with CUDA," Carnegie Mellon
+University, Bölüm 3. <a href="https://cs.cmu.edu/~jbruce/thesis/chapters/thesis-ch03.pdf">https://cs.cmu.edu/~jbruce/thesis/chapters/thesis-ch03.pdf</a></p>
+<p>[10] Python Software Foundation, <em>The Python Language Reference — Data Model
+(<code>__slots__</code>)</em> ve <em>The Python Standard Library — <code>abc</code>, <code>tracemalloc</code>,
+<code>resource</code></em>. <a href="https://docs.python.org/3/">https://docs.python.org/3/</a></p>
+<p>[11] ISO/IEC 14882:2017, <em>Programming Languages — C++</em> (C++17); cppreference.com,
+<code>std::unique_ptr</code>, <code>std::unordered_map</code>. <a href="https://en.cppreference.com/">https://en.cppreference.com/</a></p>
+<h3>6.1 Kod deposu</h3>
+<p>Tüm kaynak kodlar, ölçüm verileri (CSV), grafik üreticisi ve bu rapor:
+<a href="https://github.com/novaybo/2d-collision-detection">https://github.com/novaybo/2d-collision-detection</a></p>
+<h3>6.2 Yapay zekâ araçlarının kullanımı</h3>
+<p>⟨Bu bölümü grubunuzun gerçek kullanımına göre tamamlayın. Aşağıdaki kısım,
+bilinen kullanımı belgeleyen bir taslaktır.⟩</p>
+<table>
+<thead>
+<tr>
+<th>Araç</th>
+<th>Ne için</th>
+<th>Nasıl</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code (Anthropic, model: Claude Opus 5.5)</td>
+<td>Python implementasyonunun C++ sürümünden çevrilmesi; Python testleri; ölçüm betikleri (<code>run_benchmarks.sh</code>, <code>measure_build_times.py</code>); CPU süresi ölçümünün iki benchmark'a eklenmesi; grafik üreticisine dil karşılaştırma grafiklerinin eklenmesi; README ve bu rapor taslağının yazılması</td>
+<td>Terminalde çalışan ajan olarak depoda dosya okuyup yazdı, ölçümleri çalıştırdı. Üretilen kod, birim testleri ve iki dil arasında çarpışma/aday sayılarının birebir eşleşmesi ile doğrulandı. Rapordaki tüm sayılar depodaki CSV dosyalarından gelir.</td>
+</tr>
+<tr>
+<td>⟨C++ tarafında kullanılan araç(lar)⟩</td>
+<td>⟨…⟩</td>
+<td>⟨…⟩</td>
+</tr>
+<tr>
+<td>⟨Fikir/kapsam belirleme için kullanılan araç⟩</td>
+<td>Proje tanımı, kapsam, sınıf tasarımı taslağı, deney planı</td>
+<td>⟨…⟩</td>
+</tr>
+</tbody>
+</table>
+<p>Grup üyeleri, yapay zekâ çıktılarını ⟨nasıl gözden geçirdiğinizi, neleri
+değiştirdiğinizi yazın⟩.</p>
+<hr />
+<h2 class="chapter">7. Ekler</h2>
+<h3>Ek A — Kod yapısı</h3>
+<p>Kodların tamamı GitHub deposundadır (Bölüm 6.1). Dosya düzeni:</p>
+<table>
+<thead>
+<tr>
+<th>Bileşen</th>
+<th>C++</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AABB</td>
+<td><code>cpp/include/collision/aabb.hpp</code></td>
+<td><code>python/collision/aabb.py</code></td>
+</tr>
+<tr>
+<td>Soyut şekil</td>
+<td><code>cpp/include/collision/shape.hpp</code></td>
+<td><code>python/collision/shape.py</code></td>
+</tr>
+<tr>
+<td>Daire</td>
+<td><code>circle.hpp</code> + <code>cpp/src/circle.cpp</code></td>
+<td><code>python/collision/circle.py</code></td>
+</tr>
+<tr>
+<td>Dikdörtgen</td>
+<td><code>rectangle.hpp</code> + <code>cpp/src/rectangle.cpp</code></td>
+<td><code>python/collision/rectangle.py</code></td>
+</tr>
+<tr>
+<td>Spatial hash</td>
+<td><code>spatial_hash.hpp</code> + <code>cpp/src/spatial_hash.cpp</code></td>
+<td><code>python/collision/spatial_hash.py</code></td>
+</tr>
+<tr>
+<td>Motor</td>
+<td><code>collision_engine.hpp</code> (şablon) + <code>.cpp</code></td>
+<td><code>python/collision/collision_engine.py</code></td>
+</tr>
+<tr>
+<td>Sahne üretimi / CDW1</td>
+<td><code>world.hpp</code> + <code>cpp/src/world.cpp</code></td>
+<td><code>python/collision/world.py</code> (yalnızca okuma/yazma)</td>
+</tr>
+<tr>
+<td>Benchmark</td>
+<td><code>cpp/app/benchmark.cpp</code></td>
+<td><code>python/benchmark.py</code></td>
+</tr>
+<tr>
+<td>Testler</td>
+<td><code>cpp/tests/test_collision.cpp</code></td>
+<td><code>python/tests/test_collision.py</code></td>
+</tr>
+<tr>
+<td>Tarama betiği</td>
+<td><code>cpp/run_benchmarks.sh</code></td>
+<td><code>python/run_benchmarks.sh</code></td>
+</tr>
+<tr>
+<td>Derleme</td>
+<td><code>cpp/Makefile</code>, <code>cpp/CMakeLists.txt</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Ek</td>
+<td><code>cpp/app/animate.cpp</code> (SDL2 animasyon)</td>
+<td><code>report/plot_results.py</code>, <code>tools/measure_build_times.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tekrar üretme:</strong></p>
+<pre><code class="language-bash">make -C cpp -j&quot;$(nproc)&quot; &amp;&amp; make -C cpp test
+python3 -m unittest discover -s python/tests
+REPEAT=5 ./cpp/run_benchmarks.sh
+REPEAT=5 BRUTE_REPEAT=3 ./python/run_benchmarks.sh
+python3 tools/measure_build_times.py
+python3 report/plot_results.py
+</code></pre>
+<h3>Ek B — Hücre boyutu taraması (C++)</h3>
+<p>Spatial hash'in tek ayar parametresi hücre boyutudur. Aynı sahnede yalnızca
+<code>cellSize</code> değiştirilerek ölçülmüştür (<code>measurements/cell_sweep.csv</code>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Hücre</th>
+<th style="text-align: right;">100k: süre</th>
+<th style="text-align: right;">100k: aday</th>
+<th style="text-align: right;">100k: bellek</th>
+<th style="text-align: right;">1M: süre</th>
+<th style="text-align: right;">1M: aday</th>
+<th style="text-align: right;">1M: bellek</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">54,4 ms</td>
+<td style="text-align: right;">34.391</td>
+<td style="text-align: right;">28,0 MB</td>
+<td style="text-align: right;">912,6 ms</td>
+<td style="text-align: right;">344.938</td>
+<td style="text-align: right;">243,7 MB</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">29,9 ms</td>
+<td style="text-align: right;">75.804</td>
+<td style="text-align: right;">19,7 MB</td>
+<td style="text-align: right;">564,8 ms</td>
+<td style="text-align: right;">754.760</td>
+<td style="text-align: right;">161,3 MB</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>16</strong></td>
+<td style="text-align: right;"><strong>23,0 ms</strong></td>
+<td style="text-align: right;">205.139</td>
+<td style="text-align: right;">15,2 MB</td>
+<td style="text-align: right;"><strong>497,9 ms</strong></td>
+<td style="text-align: right;">2.056.595</td>
+<td style="text-align: right;">115,7 MB</td>
+</tr>
+<tr>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">26,3 ms</td>
+<td style="text-align: right;">654.489</td>
+<td style="text-align: right;">13,6 MB</td>
+<td style="text-align: right;">646,9 ms</td>
+<td style="text-align: right;">6.564.475</td>
+<td style="text-align: right;">99,7 MB</td>
+</tr>
+</tbody>
+</table>
+<p>Küçük hücreler aday sayısını azaltır ama hücre/liste sayısını ve belleği
+artırır; büyük hücreler aday sayısını patlatır. Bu seyrek sahnede 16 en iyi
+dengedir.</p>
+<p><img alt="Şekil 4 — Hücre boyutunun süreye etkisi" src="figures/fig5_cell_time.png"><br>Şekil 4 — Hücre boyutunun süreye etkisi</p>
+<h3>Ek C — Ek grafikler</h3>
+<p><img alt="Şekil 5 — Aday çift sayısı" src="figures/fig4_candidates_vs_n.png"><br>Şekil 5 — Aday çift sayısı</p>
+<p><img alt="Şekil 6 — C++: süre (brute ↔ hash)" src="figures/fig1_time_vs_n.png"><br>Şekil 6 — C++: süre (brute ↔ hash)</p>
+<h3>Ek D — Canlı animasyon (C++ / SDL2)</h3>
+<p>Motorun aynı sınıfları, hareket eden 400 nesne üzerinde her karede geniş fazı
+yeniden kurarak gerçek zamanlı olarak çalıştırılmıştır. Hash modunda kare
+başına ≈674 aday testi yapılırken brute force modunda bu sayı 79.800'dür.</p>
+<table>
+<thead>
+<tr>
+<th>Spatial hash</th>
+<th>Brute force</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="" src="figures/animation_hash.png" /></td>
+<td><img alt="" src="figures/animation_brute.png" /></td>
+</tr>
+</tbody>
+</table>
+<h3>Ek E — Ham veriler</h3>
+<table>
+<thead>
+<tr>
+<th>Dosya</th>
+<th>İçerik</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>measurements/cpp_results.csv</code></td>
+<td>C++ ana ölçümleri</td>
+</tr>
+<tr>
+<td><code>measurements/python_results.csv</code></td>
+<td>Python ana ölçümleri (+ ısınma, yığın, CPU sütunları)</td>
+</tr>
+<tr>
+<td><code>measurements/build_times.csv</code></td>
+<td>Derleme / import süreleri</td>
+</tr>
+<tr>
+<td><code>measurements/opt_levels.csv</code></td>
+<td>C++ optimizasyon düzeyleri</td>
+</tr>
+<tr>
+<td><code>measurements/cell_sweep.csv</code></td>
+<td>Hücre boyutu taraması</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 class="chapter">8. Grup Üyelerinin Katkıları</h2>
+<p>⟨Her üyenin katkısını yazın.⟩</p>
+<table>
+<thead>
+<tr>
+<th>Üye</th>
+<th>Katkı</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⟨Ad Soyad 1⟩</td>
+<td>⟨ör. C++ çekirdek sınıflar, spatial hash⟩</td>
+</tr>
+<tr>
+<td>⟨Ad Soyad 2⟩</td>
+<td>⟨ör. Python implementasyonu, testler⟩</td>
+</tr>
+<tr>
+<td>⟨Ad Soyad 3⟩</td>
+<td>⟨ör. ölçüm deneyleri, grafikler⟩</td>
+</tr>
+<tr>
+<td>⟨Ad Soyad 4⟩</td>
+<td>⟨ör. literatür taraması, rapor yazımı⟩</td>
+</tr>
+</tbody>
+</table>
+</body></html>
