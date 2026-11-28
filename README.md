@@ -1107,12 +1107,11 @@ aday azaltma oranı ve ölçekleme eğilimi** kıyaslanabilir.
 ### 14.2 Planlanan adımlar
 
 1. ~~Python implementasyonu, taraması ve grafikleri~~ — tamamlandı.
-2. PyPy ile ölçüm (JIT'in dil farkını ne kadar kapattığı).
-3. Python'da hücre boyutu taraması (optimum hücrenin dile göre değişip
+2. Python'da hücre boyutu taraması (optimum hücrenin dile göre değişip
    değişmediği).
-4. Quadtree / BVH gibi alternatif broad-phase yapılarıyla karşılaştırma.
-5. SIMD / çok iş parçacıklı geniş faz denemeleri.
-6. Nihai rapor: UML, pseudocode, ölçüm ortamı, yorumlar ve PDF.
+3. Quadtree / BVH gibi alternatif broad-phase yapılarıyla karşılaştırma.
+4. SIMD / çok iş parçacıklı geniş faz denemeleri.
+5. ~~Nihai rapor~~ — taslak `report/RAPOR.md`; grup bilgileri eksik.
 
 ---
 
@@ -1153,6 +1152,8 @@ güncellemeleri ayrıca commit edilir.
 | `5e29992` | Negatif koordinat UB düzeltmesi, aday metriği, hücre boyutu 16 |
 | `92bf600` | Grafikler, HTML dashboard, 100k brute ölçümü |
 | `b6cf9f1` | SDL2 canlı animasyon görüntüleyici |
+| `edb8da0` | Python implementasyonu, CPU/derleme ölçümleri, C++ ↔ Python grafikleri |
+| `8ae6592` | Ödev raporu taslağı (`report/RAPOR.md` / `.pdf`), tablo üreticisi |
 
 ---
 
@@ -1171,4 +1172,4 @@ güncellemeleri ayrıca commit edilir.
 - **Rapor:** `report/RAPOR.md` (ödevin 8 bölümü) ve `report/RAPOR.pdf`.
 - **Görselleştirme:** 10 grafik + dashboard + SDL2 canlı animasyon.
 - **Sıradaki adım:** Raporda grup bilgileri, yapay zekâ kullanımı ve
-  katkılar bölümlerinin doldurulması; isteğe bağlı PyPy ölçümü.
+  katkılar bölümlerinin doldurulması.
